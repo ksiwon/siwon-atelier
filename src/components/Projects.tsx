@@ -3,7 +3,7 @@ import styled, { css } from 'styled-components';
 import { projects } from '../data/projects';
 import type { ProjectCategory } from '../data/projects';
 import { typo } from '../styles/typography';
-import { Section, Container, SectionTitle, List } from './Section';
+import { SplitSection, List } from './Section';
 
 const Tabs = styled.div`
   display: flex;
@@ -99,10 +99,7 @@ export const Projects = () => {
     projects.filter((p) => p.category === activeFilter);
 
   return (
-    <Section id="projects">
-      <Container>
-        <SectionTitle>Projects</SectionTitle>
-
+    <SplitSection id="projects" index="03" title="Projects">
         <Tabs>
           {filters.map((f) => (
             <Tab key={f.id} $active={activeFilter === f.id} onClick={() => setActiveFilter(f.id)}>
@@ -132,7 +129,6 @@ export const Projects = () => {
             );
           })}
         </List>
-      </Container>
-    </Section>
+    </SplitSection>
   );
 };

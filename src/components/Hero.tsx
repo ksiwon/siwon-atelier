@@ -4,12 +4,11 @@ import { roles, aboutDescription, contacts } from '../data/siteData';
 import { typo } from '../styles/typography';
 
 const HeroSection = styled.section`
-  padding: calc(${({ theme }) => theme.layout.sectionPadY} + 2rem) ${({ theme }) => theme.layout.sectionPadX}
-    ${({ theme }) => theme.layout.sectionPadY};
+  padding: calc(${({ theme }) => theme.layout.sectionPadY} + 2rem) ${({ theme }) => theme.layout.sectionPadX} 3rem;
 
   @media (max-width: 768px) {
     padding-top: calc(${({ theme }) => theme.layout.sectionPadYSm} + 2rem);
-    padding-bottom: ${({ theme }) => theme.layout.sectionPadYSm};
+    padding-bottom: 1.5rem;
   }
 
   @media (max-width: 480px) {
@@ -22,18 +21,24 @@ const HeroInner = styled.div`
   max-width: ${({ theme }) => theme.layout.maxWidth};
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: ${({ theme }) => theme.spacing['3xl']};
+  /* Same columns as the sections below, so the bio and every list start on one line. */
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: ${({ theme }) => theme.spacing['2xl']};
   align-items: start;
 
-  @media (max-width: 768px) {
+  @media (max-width: 899px) {
     grid-template-columns: 1fr;
     gap: ${({ theme }) => theme.spacing['2xl']};
   }
 `;
 
 const PhotoCol = styled.div`
-  width: 180px;
+  width: 200px;
+
+  @media (max-width: 899px) {
+    width: 180px;
+  }
+
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.sm};
@@ -78,6 +83,8 @@ const BioCol = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.xl};
+  max-width: 720px;
+  min-width: 0;
 `;
 
 const HeroName = styled.h1`
@@ -91,25 +98,61 @@ const HeroPosition = styled.p`
   margin-top: ${({ theme }) => theme.spacing.sm};
 `;
 
-const BioParagraph = styled.p`
-  ${typo('body')}
-  color: ${({ theme }) => theme.colors.textMuted};
-  max-width: 560px;
+const Rule = styled.span`
+  display: block;
+  width: 32px;
+  height: 2px;
+  margin-top: ${({ theme }) => theme.spacing.lg};
+  background: ${({ theme }) => theme.colors.primary};
 `;
 
-const Interests = styled.p`
+const BioParagraph = styled.p`
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: ${({ theme }) => theme.colors.text};
+  max-width: 32ch;
+  word-break: keep-all;
+`;
+
+const Interests = styled.ul`
   ${typo('small')}
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  color: ${({ theme }) => theme.colors.textMuted};
+
+  li:not(:last-child)::after {
+    content: '/';
+    margin: 0 0.6em;
+    color: ${({ theme }) => theme.colors.textDim};
+  }
+`;
+
+const BlockLabel = styled.p`
+  ${typo('caption')}
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: ${({ theme }) => theme.colors.textDim};
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
 `;
 
 const RolesGrid = styled.ul`
   list-style: none;
-  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: ${({ theme }) => theme.spacing.xl};
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
 const Role = styled.li`
   ${typo('small')}
-  color: ${({ theme }) => theme.colors.textMuted};
+  color: ${({ theme }) => theme.colors.text};
   padding: ${({ theme }) => theme.spacing.sm} 0;
   border-top: 1px solid ${({ theme }) => theme.colors.border};
 `;
@@ -136,17 +179,28 @@ export const Hero = () => (
         <div>
           <HeroName>Jungwon Park</HeroName>
           <HeroPosition>Industrial Design &amp; School of Computing, KAIST</HeroPosition>
+          <Rule aria-hidden="true" />
         </div>
 
         <BioParagraph>{aboutDescription}</BioParagraph>
 
-        <Interests>{researchInterests.join(' · ')}</Interests>
+        <div>
+          <BlockLabel>Interests</BlockLabel>
+          <Interests>
+            {researchInterests.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </Interests>
+        </div>
 
-        <RolesGrid>
-          {roles.map((role) => (
-            <Role key={role.title}>{role.title}</Role>
-          ))}
-        </RolesGrid>
+        <div>
+          <BlockLabel>Roles</BlockLabel>
+          <RolesGrid>
+            {roles.map((role) => (
+              <Role key={role.title}>{role.title}</Role>
+            ))}
+          </RolesGrid>
+        </div>
       </BioCol>
     </HeroInner>
   </HeroSection>

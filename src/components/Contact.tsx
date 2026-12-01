@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { contacts } from '../data/siteData';
 import { typo } from '../styles/typography';
-import { Section, Container, SectionTitle, List } from './Section';
+import { SplitSection, List } from './Section';
 
 const Row = styled.div`
   display: grid;
@@ -39,10 +39,7 @@ const Values = styled.div`
 `;
 
 export const Contact = () => (
-  <Section id="contact">
-    <Container>
-      <SectionTitle>Contact</SectionTitle>
-
+  <SplitSection id="contact" index="04" title="Contact">
       <List>
         <Row>
           <Label>Email</Label>
@@ -63,6 +60,5 @@ export const Contact = () => (
           </Values>
         </Row>
       </List>
-    </Container>
-  </Section>
+  </SplitSection>
 );

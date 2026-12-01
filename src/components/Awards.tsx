@@ -3,23 +3,54 @@ import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import { awards } from '../data/awards';
 import { typo } from '../styles/typography';
-import { Section, Container, SectionTitle, List } from './Section';
+import { SplitSection, List } from './Section';
 
 const Strip = styled.div`
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const StripHeader = styled.div`
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
   gap: ${({ theme }) => theme.spacing.lg};
-  padding: ${({ theme }) => theme.spacing.lg} 0;
+  padding: ${({ theme }) => theme.spacing.md} 0;
+  cursor: pointer;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: ${({ theme }) => theme.spacing.md};
+  }
+`;
+
+const Thumb = styled.img<{ $isOpen: boolean }>`
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  opacity: ${({ $isOpen }) => ($isOpen ? 0 : 1)};
+  transition: opacity ${({ theme }) => theme.transitions.normal};
+`;
+
+const HeaderText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+`;
+
+const Sub = styled.p`
+  ${typo('small')}
+  color: ${({ theme }) => theme.colors.textMuted};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const Name = styled.h3<{ $isOpen: boolean }>`
   ${typo('heading')}
-  color: ${({ $isOpen, theme }) => ($isOpen ? theme.colors.text : theme.colors.textMuted)};
+  color: ${({ $isOpen, theme }) => ($isOpen ? theme.colors.text : 'rgba(222, 222, 222, 0.86)')};
   transition: color ${({ theme }) => theme.transitions.fast};
 `;
 
@@ -92,10 +123,7 @@ export const Awards = () => {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <Section id="awards">
-      <Container>
-        <SectionTitle>Awards</SectionTitle>
-
+    <SplitSection id="awards" index="01" title="Awards">
         <List>
           {awards.map((award) => {
             const isOpen = openId === award.id;
@@ -107,7 +135,11 @@ export const Awards = () => {
                 onClick={() => setOpenId(isOpen ? null : award.id)}
               >
                 <StripHeader>
-                  <Name $isOpen={isOpen}>{award.name}</Name>
+                  <Thumb src={award.image} alt="" loading="lazy" decoding="async" $isOpen={isOpen} />
+                  <HeaderText>
+                    <Name $isOpen={isOpen}>{award.name}</Name>
+                    <Sub>{award.project}</Sub>
+                  </HeaderText>
                   <Year>{award.year}</Year>
                 </StripHeader>
 
@@ -138,7 +170,6 @@ export const Awards = () => {
             );
           })}
         </List>
-      </Container>
-    </Section>
+    </SplitSection>
   );
 };

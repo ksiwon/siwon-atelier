@@ -3,13 +3,14 @@ import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import { publications, type Publication } from '../data/publications';
 import { typo } from '../styles/typography';
-import { Section, Container, SectionTitle, List } from './Section';
+import { SplitSection, List } from './Section';
 
 const Strip = styled.article`
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const StripHeader = styled.div`
+  cursor: pointer;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -26,13 +27,17 @@ const HeaderMain = styled.div`
 
 const Title = styled.h3<{ $isOpen: boolean }>`
   ${typo('heading')}
-  color: ${({ $isOpen, theme }) => ($isOpen ? theme.colors.text : theme.colors.textMuted)};
+  color: ${({ $isOpen, theme }) => ($isOpen ? theme.colors.text : 'rgba(222, 222, 222, 0.86)')};
   transition: color ${({ theme }) => theme.transitions.fast};
 `;
 
 const Caption = styled.p`
   ${typo('caption')}
   color: ${({ theme }) => theme.colors.textDim};
+`;
+
+const AwardMark = styled.span`
+  color: ${({ theme }) => theme.colors.primary};
 `;
 
 const Year = styled.span`
@@ -114,9 +119,15 @@ const Paper = ({ pub, isOpen, onToggle }: PaperProps) => {
       <StripHeader>
         <HeaderMain>
           <Title $isOpen={isOpen}>{pub.title}</Title>
+          <Authors>{renderAuthors(pub.authors)}</Authors>
           <Caption>
             {pub.venue}
-            {pub.award && ` · ${pub.award}`}
+            {pub.award && (
+              <>
+                {' · '}
+                <AwardMark>{pub.award}</AwardMark>
+              </>
+            )}
           </Caption>
         </HeaderMain>
         <Year>{pub.year}</Year>
@@ -131,7 +142,6 @@ const Paper = ({ pub, isOpen, onToggle }: PaperProps) => {
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
             <ExpandInner>
-              <Authors>{renderAuthors(pub.authors)}</Authors>
               {pub.advisors?.map((adv) => <Caption key={adv}>Advised by {adv}</Caption>)}
               {pub.venueFullName && <Caption>{pub.venueFullName}</Caption>}
               {pub.tldr && <Tldr>{pub.tldr}</Tldr>}
@@ -162,10 +172,7 @@ export const Publications = () => {
   ];
 
   return (
-    <Section id="research">
-      <Container>
-        <SectionTitle>Research</SectionTitle>
-
+    <SplitSection id="research" index="02" title="Research">
         <List>
           {sorted.map((pub) => (
             <Paper
@@ -176,7 +183,6 @@ export const Publications = () => {
             />
           ))}
         </List>
-      </Container>
-    </Section>
+    </SplitSection>
   );
 };
