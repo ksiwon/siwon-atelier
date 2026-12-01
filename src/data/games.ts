@@ -95,11 +95,11 @@ export const games: Game[] = [
     description:
       '1025마리의 포켓몬을 길목에 배치하고 진화시키며 몰려오는 적을 막아내는 전략 게임입니다. 사람이 사라진 성도지방의 비밀을 따라가는 스토리 모드, 여덟 개의 맵에서 끝없이 버티는 싱글 플레이, 타워 디펜스에 오토배틀을 섞은 대전까지 즐길 수 있고, 모은 코인으로 칭호와 이름표를 꾸밀 수 있습니다.',
     genre: '타워 디펜스',
-    // 1 login key art, 2 in game, 3 map select, 4 story intro, 5 main menu, 6 cosmetics shop
+    // 1 title-screen menu, 2 wave in play, 3 map select, 4 Pokémon pick, 5 story intro, 6 login
     slides: slides('pokemon-aegis', 6),
     link: 'https://aegis.siwon.it.kr',
     accent: '#5ea2f2',
-    heroShots: [shot('pokemon-aegis', 2), shot('pokemon-aegis', 3)],
+    heroShots: [shot('pokemon-aegis', 1), shot('pokemon-aegis', 2)],
   },
   {
     id: 'pokerhythm',
@@ -120,7 +120,7 @@ export const games: Game[] = [
     description:
       '울음소리, 실루엣, 도감 설명으로 포켓몬을 맞히는 퀴즈와 고난도 모의고사를 혼자 풀 수 있습니다. 링크 하나로 친구들을 부르면 속도전, 캐치마인드, 라이어 게임, 포켓몬 끝말잇기, 텔레파시 같은 파티 게임을 실시간으로 함께 즐길 수 있습니다. 로그인 없이 닉네임만 정하면 됩니다.',
     genre: '퀴즈 · 파티 게임',
-    // 1 home, 2 party games, 3 cry quiz, 4 catchmind, 5 liar game, 6 mock exam
+    // 1 home, 2 party games, 3 cry quiz answer, 4 catchmind, 5 liar game, 6 mock exam
     slides: slides('pokuiz', 6),
     link: 'https://pokuiz.siwon.it.kr',
     accent: '#f0789a',
