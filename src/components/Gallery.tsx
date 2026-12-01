@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled, { useTheme } from 'styled-components';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -274,6 +274,15 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
 
   const current = slides[index];
   const markLoaded = (src: string) => setLoaded((m) => (m[src] ? m : { ...m, [src]: true }));
+  // A cached image can be complete before onLoad is attached. This ref callback must keep one
+  // identity across renders: a new function each render would be re-run on every commit, set
+  // state again and loop until React gives up (error #185).
+  const checkCached = useCallback((el: HTMLImageElement | null) => {
+    const src = el?.getAttribute('src');
+    if (el && src && el.complete && el.naturalWidth > 0) {
+      setLoaded((m) => (m[src] ? m : { ...m, [src]: true }));
+    }
+  }, []);
 
   return (
     <Root
@@ -309,9 +318,7 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
             $loaded={!!loaded[current.src]}
             loading="lazy"
             decoding="async"
-            ref={(el) => {
-              if (el?.complete && el.naturalWidth > 0) markLoaded(current.src);
-            }}
+            ref={checkCached}
             onLoad={() => markLoaded(current.src)}
             onError={() => markLoaded(current.src)}
           />

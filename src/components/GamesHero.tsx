@@ -822,6 +822,17 @@ export const GamesHero = () => {
     setLoaded((m) => (m[src] ? m : { ...m, [src]: true }));
   }, []);
 
+  // A cached image can be complete before onLoad is attached. This ref callback must keep one
+  // identity across renders: a new function each render would be re-run on every commit, set
+  // state again and loop until React gives up (error #185).
+  const checkCached = useCallback(
+    (el: HTMLImageElement | null) => {
+      const src = el?.getAttribute('src');
+      if (el && src && el.complete && el.naturalWidth > 0) markLoaded(src);
+    },
+    [markLoaded],
+  );
+
   /** Fetch an image ahead of the moment it is shown. */
   const warm = useCallback(
     (src: string) => {
@@ -1033,9 +1044,7 @@ export const GamesHero = () => {
                       $loaded={!!loaded[current.src]}
                       $origin={KEN_BURNS_ORIGINS[(index * 2 + shot) % KEN_BURNS_ORIGINS.length]}
                       $still={reduced}
-                      ref={(el) => {
-                        if (el?.complete && el.naturalWidth > 0) markLoaded(current.src);
-                      }}
+                      ref={checkCached}
                       onLoad={() => markLoaded(current.src)}
                       onError={() => markLoaded(current.src)}
                     />
