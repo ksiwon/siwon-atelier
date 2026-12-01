@@ -23,8 +23,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 const Root = styled.section`
   --accent: ${({ theme }) => theme.colors.primary};
   --gutter: ${({ theme }) => theme.layout.sectionPadXSm};
-  /* From the edge of the site's content column out to the edge of the viewport. */
-  --bleed: max(var(--gutter), calc((100vw - ${({ theme }) => theme.layout.maxWidth}) / 2));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -233,11 +231,10 @@ const ScreenWrap = styled.div`
   ${WIDE} {
     order: 2;
     justify-self: end;
-    /* The screen runs off the content column to the right edge of the viewport,
-       but never grows taller than the room the viewport leaves for it. */
-    width: calc(100% + var(--bleed));
-    max-width: min(1180px, max(420px, calc((100svh - 392px) * 1.6)));
-    margin-right: calc(-1 * var(--bleed));
+    /* The screen stays inside the content column, and never grows taller than the
+       room the viewport leaves for it. */
+    width: 100%;
+    max-width: max(420px, calc((100svh - 392px) * 1.6));
   }
 
   ${SHORT} {
