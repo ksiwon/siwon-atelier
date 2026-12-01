@@ -22,6 +22,10 @@ export interface Game {
   status?: string;
   /** Something a player needs to know before starting. */
   note?: string;
+  /** One restrained colour per game, used by the hero for its button, progress and glow. */
+  accent: string;
+  /** The two shots the hero cuts between: the key visual first, then the game in play. */
+  heroShots: [Slide, Slide];
 }
 
 /** `/game-art/<dir>/1.webp … <count>.webp`, each with a `t<n>.webp` thumbnail. */
@@ -35,65 +39,16 @@ const slides = (dir: string, count: number, contain: Record<number, string> = {}
     };
   });
 
+/** Hero shots are picked by file name, so key art that is not a gallery slide can be used too. */
+const shot = (dir: string, name: number | string): Slide => ({
+  src: `/game-art/${dir}/${name}.webp`,
+  thumb: `/game-art/${dir}/t${name}.webp`,
+});
+
 const ROM_NOTE =
   '플레이하려면 원작 게임 파일(롬)이 필요합니다. 내 브라우저 안에서만 쓰이며 어디에도 업로드되지 않습니다.';
 
 export const games: Game[] = [
-  {
-    id: 'radiant-platinum',
-    title: 'Radiant Platinum',
-    tagline: '포켓몬스터 플래티넘을 3D로 다시 모험합니다.',
-    description:
-      '닌텐도 DS 시절의 신오지방을 입체적인 세계에서 처음부터 다시 걸어 볼 수 있습니다. 이야기와 배틀은 원작 그대로이며, 두 화면으로 나뉘어 있던 조작은 한 화면에 모아 브라우저에서 편하게 즐길 수 있게 만들었습니다.',
-    genre: '3D 리메이크 RPG',
-    slides: slides('radiant-platinum', 6),
-    link: 'https://radiant.siwon.it.kr',
-    note: ROM_NOTE,
-  },
-  {
-    id: 'cosmic-gold',
-    title: 'Cosmic Gold',
-    tagline: '하트골드를 자유롭게 걸어 다니고, 엔딩 그 이후의 이야기까지.',
-    description:
-      '성도지방을 3D로 옮겨, 1인칭과 3인칭을 오가며 어디든 자유롭게 돌아다닐 수 있습니다. 원작의 마을과 체육관, 사천왕까지 처음부터 끝까지 다시 모험하고, 챔피언이 된 뒤에는 원작에 없던 새로운 이야기가 이어집니다.',
-    genre: '3D 리메이크 RPG',
-    slides: slides('cosmic-gold', 6),
-    link: 'https://cosmic.siwon.it.kr',
-    note: ROM_NOTE,
-  },
-  {
-    id: 'pangea',
-    title: 'Pangea',
-    tagline: '관동·성도·호연·신오가 하나로 이어진 새로운 세계.',
-    description:
-      '네 지방이 일본 지도처럼 하나로 연결된 거대한 세계를 두 발로 여행하는 포켓몬 팬게임입니다. 완전히 새로운 이야기를 따라가며 모든 지방을 누빌 수 있습니다. Radiant Platinum과 Cosmic Gold의 후속작입니다.',
-    genre: '3D RPG',
-    // 1 title screen, 2 world map, 3–6 region maps (map only, no title)
-    slides: slides('pangea', 6, { 2: '#62a5d3', 3: '#62a5d3', 4: '#60a6d3', 5: '#60a6d3', 6: '#60a6d3' }),
-    link: 'https://pangea.siwon.it.kr',
-    status: '개발 중',
-    note: ROM_NOTE,
-  },
-  {
-    id: 'pokemon-aegis',
-    title: 'Pokemon Aegis',
-    tagline: '모든 포켓몬이 등장하는 타워 디펜스.',
-    description:
-      '포켓몬을 길목에 배치해 몰려오는 적을 막아내는 전략 게임입니다. 혼자서 이야기를 따라가는 스토리 모드, 친구와 실시간으로 맞붙는 대전, 카드를 모아 자동으로 싸우는 오토 배틀까지 여러 방식으로 즐길 수 있습니다.',
-    genre: '타워 디펜스',
-    slides: slides('pokemon-aegis', 5),
-    link: 'https://aegis.siwon.it.kr',
-  },
-  {
-    id: 'pokerhythm',
-    title: 'Pokerhythm',
-    tagline: '포켓몬 BGM을 직접 연주하듯 치는 리듬 게임.',
-    description:
-      '포켓몬 시리즈 속 익숙한 마을과 도로, 체육관의 음악이 그대로 악보가 됩니다. 원곡의 멜로디를 따라 키보드로 노트를 치다 보면 어느새 곡을 연주하고 있습니다. 곡마다 쉬움부터 극한까지 난이도가 있고, 다른 사람들과 순위도 겨룰 수 있습니다.',
-    genre: '리듬 게임',
-    slides: slides('pokerhythm', 5),
-    link: 'https://pokerhythm.siwon.it.kr',
-  },
   {
     id: 'pokekart',
     title: 'PokeKart',
@@ -104,5 +59,99 @@ export const games: Game[] = [
     // 1 title, 2 racing, 3 start grid, 4 course intro, 5 partner select, 6 mode select
     slides: slides('pokekart', 6),
     link: 'https://pokekart.siwon.it.kr',
+    accent: '#ffd23f',
+    heroShots: [shot('pokekart', 1), shot('pokekart', 2)],
+  },
+  {
+    id: 'cosmic-gold',
+    title: 'Cosmic Gold',
+    tagline: '하트골드를 자유롭게 걸어 다니고, 엔딩 그 이후의 이야기까지.',
+    description:
+      '성도지방을 3D로 옮겨, 1인칭과 3인칭을 오가며 어디든 자유롭게 돌아다닐 수 있습니다. 원작의 마을과 체육관, 사천왕까지 처음부터 끝까지 다시 모험하고, 챔피언이 된 뒤에는 원작에 없던 새로운 이야기가 이어집니다.',
+    genre: '3D 리메이크 RPG',
+    slides: slides('cosmic-gold', 6),
+    link: 'https://cosmic.siwon.it.kr',
+    accent: '#f2a93b',
+    heroShots: [shot('cosmic-gold', 1), shot('cosmic-gold', 2)],
+    note: ROM_NOTE,
+  },
+  {
+    id: 'radiant-platinum',
+    title: 'Radiant Platinum',
+    tagline: '포켓몬스터 플래티넘을 3D로 다시 모험합니다.',
+    description:
+      '닌텐도 DS 시절의 신오지방을 입체적인 세계에서 처음부터 다시 걸어 볼 수 있습니다. 이야기와 배틀은 원작 그대로이며, 두 화면으로 나뉘어 있던 조작은 한 화면에 모아 브라우저에서 편하게 즐길 수 있게 만들었습니다.',
+    genre: '3D 리메이크 RPG',
+    slides: slides('radiant-platinum', 6),
+    link: 'https://radiant.siwon.it.kr',
+    accent: '#c9d1de',
+    heroShots: [shot('radiant-platinum', 1), shot('radiant-platinum', 3)],
+    note: ROM_NOTE,
+  },
+  {
+    id: 'pokemon-aegis',
+    title: 'Pokemon Aegis',
+    tagline: '모든 포켓몬이 등장하는 타워 디펜스.',
+    description:
+      '1025마리의 포켓몬을 길목에 배치하고 진화시키며 몰려오는 적을 막아내는 전략 게임입니다. 사람이 사라진 성도지방의 비밀을 따라가는 스토리 모드, 여덟 개의 맵에서 끝없이 버티는 싱글 플레이, 타워 디펜스에 오토배틀을 섞은 대전까지 즐길 수 있고, 모은 코인으로 칭호와 이름표를 꾸밀 수 있습니다.',
+    genre: '타워 디펜스',
+    // 1 login key art, 2 in game, 3 map select, 4 story intro, 5 main menu, 6 cosmetics shop
+    slides: slides('pokemon-aegis', 6),
+    link: 'https://aegis.siwon.it.kr',
+    accent: '#5ea2f2',
+    heroShots: [shot('pokemon-aegis', 2), shot('pokemon-aegis', 3)],
+  },
+  {
+    id: 'pokerhythm',
+    title: 'Pokerhythm',
+    tagline: '포켓몬 BGM을 직접 연주하듯 치는 리듬 게임.',
+    description:
+      '포켓몬 시리즈 속 익숙한 마을과 도로, 체육관의 음악이 그대로 악보가 됩니다. 원곡의 멜로디를 따라 키보드로 노트를 치다 보면 어느새 곡을 연주하고 있습니다. 곡마다 쉬움부터 극한까지 난이도가 있고, 다른 사람들과 순위도 겨룰 수 있습니다.',
+    genre: '리듬 게임',
+    slides: slides('pokerhythm', 5),
+    link: 'https://pokerhythm.siwon.it.kr',
+    accent: '#f0875a',
+    heroShots: [shot('pokerhythm', 1), shot('pokerhythm', 4)],
+  },
+  {
+    id: 'pokuiz',
+    title: 'Pokuiz',
+    tagline: '혼자 풀어도, 링크 하나로 친구를 불러도 되는 포켓몬 퀴즈.',
+    description:
+      '울음소리, 실루엣, 도감 설명으로 포켓몬을 맞히는 퀴즈와 고난도 모의고사를 혼자 풀 수 있습니다. 링크 하나로 친구들을 부르면 속도전, 캐치마인드, 라이어 게임, 포켓몬 끝말잇기, 텔레파시 같은 파티 게임을 실시간으로 함께 즐길 수 있습니다. 로그인 없이 닉네임만 정하면 됩니다.',
+    genre: '퀴즈 · 파티 게임',
+    // 1 home, 2 party games, 3 cry quiz, 4 catchmind, 5 liar game, 6 mock exam
+    slides: slides('pokuiz', 6),
+    link: 'https://pokuiz.siwon.it.kr',
+    accent: '#f0789a',
+    heroShots: [shot('pokuiz', 1), shot('pokuiz', 4)],
+  },
+  {
+    id: 'pangea',
+    title: 'Pangea',
+    tagline: '관동·성도·호연·신오가 하나로 이어진 새로운 세계.',
+    description:
+      '네 지방이 일본 지도처럼 하나로 연결된 거대한 세계를 두 발로 여행하는 포켓몬 팬게임입니다. 완전히 새로운 이야기를 따라가며 모든 지방을 누빌 수 있습니다.',
+    genre: '3D RPG',
+    // 1 title screen, 2 world map, 3–6 region maps (map only, no title)
+    slides: slides('pangea', 6, { 2: '#62a5d3', 3: '#62a5d3', 4: '#60a6d3', 5: '#60a6d3', 6: '#60a6d3' }),
+    link: 'https://pangea.siwon.it.kr',
+    accent: '#58c8b4',
+    heroShots: [shot('pangea', 1), shot('pangea', 2)],
+    status: '개발 중',
+    note: ROM_NOTE,
+  },
+  {
+    id: 'bgm-tycoon',
+    title: 'BGM Tycoon',
+    tagline: '단장 겸 감독, 한 사람이 두 자리에 앉는 야구 경영 게임.',
+    description:
+      '열 개 구단이 팀당 144경기를 치르는 가상의 리그에서 한 구단을 맡습니다. 영입과 방출, FA와 드래프트, 예산과 시설 투자는 단장으로, 라인업과 불펜 운용, 승부처 작전은 감독으로 직접 정합니다. 경기는 도트 그라운드에서 타석마다 중계되고, 시즌을 거듭하며 구단의 연대기가 쌓입니다.',
+    genre: '야구 경영 시뮬레이션',
+    // 1 welcome, 2 club home, 3 lineup, 4 in-game call, 5 box score, 6 free agency
+    slides: slides('bgm-tycoon', 6),
+    link: 'https://bgm.siwon.it.kr',
+    accent: '#63cf88',
+    heroShots: [shot('bgm-tycoon', 'key'), shot('bgm-tycoon', 2)],
   },
 ];
