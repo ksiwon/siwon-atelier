@@ -38,9 +38,10 @@ export const projects: Project[] = [
   { id: 'ara', title: 'Ara', description: 'KAIST online community', category: 'SPARCS', link: 'https://newara.sparcs.org', tech: ['Community', 'KAIST', 'Web'], star: true, color: '#ff6b6b' },
   { id: 'students', title: 'Students', description: 'KAIST undergraduate student council platform', category: 'SPARCS', link: 'https://students.sparcs.org', tech: ['Community', 'KAIST', 'Web'], color: '#4ecdc4' },
 
-  // FreakIT
-  { id: 'dab4n', title: 'DAB4N', description: 'Digital test grading', category: 'FreakIT', link: 'https://dab4n.netlify.app', tech: ['Education', 'AI', 'Grading'], featured: true, color: '#f59e0b' },
-  { id: 'socra', title: 'SOCRATEST', description: 'Creative cognition question generator, with Prof. Jae-Seung Jeong', category: 'FreakIT', link: 'https://socratest.freakit.co.kr', tech: ['AI', 'Education', 'Research'], featured: true, star: true, color: '#10b981' },
+  // FreakIT — SOCRATEST and Grastep are the company's main products
+  { id: 'socra', title: 'SOCRATEST', description: 'AI oral and written exams with Socratic follow-up questions', category: 'FreakIT', link: 'https://socratest.freakit.co.kr', tech: ['AI', 'Education', 'Assessment'], featured: true, star: true, color: '#10b981' },
+  { id: 'grastep', title: 'Grastep', description: 'AI understanding-diagnosis assessment API', category: 'FreakIT', link: 'https://freakit.co.kr/grastep', tech: ['AI', 'Education', 'API'], featured: true, star: true, color: '#0ea5e9' },
+  { id: 'dab4n', title: 'DAB4N', description: 'Digital test grading', category: 'FreakIT', link: 'https://dab4n.netlify.app', tech: ['Education', 'AI', 'Grading'], color: '#f59e0b' },
   { id: 'dab4s', title: 'DAB4S', description: 'Test grading for academies', category: 'FreakIT', link: 'https://dab4s.netlify.app', tech: ['Education', 'Academy', 'Grading'], color: '#f59e0b' },
   { id: 'd-maker', title: 'D-Maker', description: 'Test question generator and editor', category: 'FreakIT', link: 'https://dabanmaker.netlify.app', tech: ['AI', 'Education', 'Generator'], color: '#6366f1' },
 ];
