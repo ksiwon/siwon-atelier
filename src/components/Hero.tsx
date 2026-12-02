@@ -37,6 +37,8 @@ const PhotoCol = styled.div`
 
   @media (max-width: 899px) {
     width: 180px;
+    /* Single-column layout: centre the photo instead of leaving it stuck to the left edge. */
+    justify-self: center;
   }
 
   display: flex;
@@ -46,6 +48,9 @@ const PhotoCol = styled.div`
 
 const ProfileImage = styled.img`
   width: 100%;
+  /* Reserve the photo's height before it loads, so /#section links from other pages land on target. */
+  aspect-ratio: 540 / 960;
+  object-fit: cover;
   display: block;
   margin-bottom: ${({ theme }) => theme.spacing.xs};
 `;
@@ -163,7 +168,7 @@ export const Hero = () => (
   <HeroSection id="hero">
     <HeroInner>
       <PhotoCol>
-        <ProfileImage src="/jw_profile.webp" alt="Jungwon Park" />
+        <ProfileImage src="/jw_profile.webp" alt="Jungwon Park" width={540} height={960} />
         <Box>KAIST, 2022–</Box>
         <QuickLinks>
           <QuickLink href="https://github.com/ksiwon" target="_blank" rel="noopener noreferrer">

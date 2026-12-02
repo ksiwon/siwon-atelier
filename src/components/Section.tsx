@@ -4,6 +4,8 @@ import { typo } from '../styles/typography';
 
 export const Section = styled.section`
   padding: ${({ theme }) => theme.layout.sectionPadY} ${({ theme }) => theme.layout.sectionPadX};
+  /* Keep the section title clear of the fixed navbar when jumped to via /#id. */
+  scroll-margin-top: 56px;
 
   @media (max-width: 768px) {
     padding-top: ${({ theme }) => theme.layout.sectionPadYSm};
