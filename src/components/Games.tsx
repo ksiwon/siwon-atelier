@@ -1,11 +1,13 @@
-import styled from 'styled-components';
-import { ArrowUpRight } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import styled, { css } from 'styled-components';
+import { ArrowUpRight, Play } from 'lucide-react';
 import { games } from '../data/games';
 import { typo } from '../styles/typography';
 import { Section, Container, List } from './Section';
 import { Gallery } from './Gallery';
 import { GamesHero } from './GamesHero';
 import { GameMeta, metaRow } from './GameMeta';
+import { TrailerDialog } from './TrailerDialog';
 
 /* The hero above already opens the page, so the list starts closer to it than a normal section. */
 const ListSection = styled(Section)`
@@ -141,7 +143,7 @@ const Note = styled.p`
 `;
 
 /* Same shape as the hero's buttons: square, hairline ring, fills on hover. */
-const PlayLink = styled.a`
+const actionButton = css`
   min-height: 48px;
   display: inline-flex;
   align-items: center;
@@ -180,6 +182,18 @@ const PlayLink = styled.a`
   }
 `;
 
+const PlayLink = styled.a`
+  ${actionButton}
+`;
+
+const TrailerButton = styled.button`
+  ${actionButton}
+
+  &:hover svg {
+    transform: none;
+  }
+`;
+
 /* The play button and, for games that need one, the ROM badge beside it. */
 const PlayRow = styled.div`
   display: flex;
@@ -209,67 +223,87 @@ const Footnote = styled.p`
   color: ${({ theme }) => theme.colors.textMuted};
 `;
 
-export const Games = () => (
-  <>
-    <GamesHero />
+export const Games = () => {
+  const [trailerFor, setTrailerFor] = useState<string | null>(null);
+  const closeTrailer = useCallback(() => setTrailerFor(null), []);
+  const trailerGame = games.find((g) => g.id === trailerFor);
 
-    <ListSection id="games">
-      <Container>
-        <ListHead>
-          <ListTitle>게임 소개</ListTitle>
-          <Intro>
-            직접 만든 포켓몬 팬 게임들과 오리지널 야구 경영 게임입니다. 대부분 브라우저에서 바로 플레이할 수 있고,
-            일부는 원작 게임 파일(롬)이 필요합니다.
-          </Intro>
-        </ListHead>
+  return (
+    <>
+      <GamesHero />
 
-        <List>
-          {games.map((game, i) => {
-            const flip = i % 2 === 1;
-            return (
-              <Entry key={game.id} id={game.id} $flip={flip}>
-                <GalleryCol $flip={flip}>
-                  <Gallery slides={game.slides} title={game.title} accent={game.accent} />
-                </GalleryCol>
+      <ListSection id="games">
+        <Container>
+          <ListHead>
+            <ListTitle>게임 소개</ListTitle>
+            <Intro>
+              직접 만든 포켓몬 팬 게임들과 오리지널 야구 경영 게임입니다. 대부분 브라우저에서 바로 플레이할 수 있고,
+              일부는 원작 게임 파일(롬)이 필요합니다.
+            </Intro>
+          </ListHead>
 
-                <Info $flip={flip}>
-                  <Meta>
-                    <GameMeta game={game} index={i} />
-                  </Meta>
-                  <GameTitle>
-                    <a href={game.link} target="_blank" rel="noopener noreferrer">{game.title}</a>
-                  </GameTitle>
-                  <Tagline>{game.tagline}</Tagline>
-                  <Desc>{game.description}</Desc>
+          <List>
+            {games.map((game, i) => {
+              const flip = i % 2 === 1;
+              return (
+                <Entry key={game.id} id={game.id} $flip={flip}>
+                  <GalleryCol $flip={flip}>
+                    <Gallery slides={game.slides} title={game.title} accent={game.accent} />
+                  </GalleryCol>
 
-                  {game.status && (
-                    <Note>아직 개발 중인 게임입니다. 미완성인 부분이 있고 내용이 바뀔 수 있습니다.</Note>
-                  )}
-                  {game.note && <Note>{game.note}</Note>}
+                  <Info $flip={flip}>
+                    <Meta>
+                      <GameMeta game={game} index={i} />
+                    </Meta>
+                    <GameTitle>
+                      <a href={game.link} target="_blank" rel="noopener noreferrer">{game.title}</a>
+                    </GameTitle>
+                    <Tagline>{game.tagline}</Tagline>
+                    <Desc>{game.description}</Desc>
 
-                  <PlayRow>
-                    <PlayLink
-                      href={game.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${game.title} 플레이하기 (새 탭에서 열림${game.note ? ', 원작 롬 필요' : ''})`}
-                    >
-                      플레이하기 <ArrowUpRight size={16} />
-                    </PlayLink>
-                    {game.note && <RomBadge>롬 필요</RomBadge>}
-                  </PlayRow>
-                </Info>
-              </Entry>
-            );
-          })}
-        </List>
+                    {game.status && (
+                      <Note>아직 개발 중인 게임입니다. 미완성인 부분이 있고 내용이 바뀔 수 있습니다.</Note>
+                    )}
+                    {game.note && <Note>{game.note}</Note>}
 
-        <Footnote>
-          포켓몬 팬 게임들은 비공식·비영리 팬 프로젝트입니다. Pokémon은 Nintendo, Creatures Inc., GAME FREAK inc.의
-          상표이며, 이 게임들은 해당 회사들과 제휴하거나 후원받지 않았습니다. BGM Tycoon은 오리지널 게임으로,
-          등장하는 구단과 선수는 모두 가상입니다.
-        </Footnote>
-      </Container>
-    </ListSection>
-  </>
-);
+                    <PlayRow>
+                      <PlayLink
+                        href={game.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${game.title} 플레이하기 (새 탭에서 열림${game.note ? ', 원작 롬 필요' : ''})`}
+                      >
+                        플레이하기 <ArrowUpRight size={16} />
+                      </PlayLink>
+                      {game.trailer && (
+                        <TrailerButton
+                          type="button"
+                          onClick={() => setTrailerFor(game.id)}
+                          aria-haspopup="dialog"
+                          aria-label={`${game.title} 소개 영상 보기`}
+                        >
+                          <Play size={15} /> 영상 보기
+                        </TrailerButton>
+                      )}
+                      {game.note && <RomBadge>롬 필요</RomBadge>}
+                    </PlayRow>
+                  </Info>
+                </Entry>
+              );
+            })}
+          </List>
+
+          <Footnote>
+            포켓몬 팬 게임들은 비공식·비영리 팬 프로젝트입니다. Pokémon은 Nintendo, Creatures Inc., GAME FREAK inc.의
+            상표이며, 이 게임들은 해당 회사들과 제휴하거나 후원받지 않았습니다. BGM Tycoon은 오리지널 게임으로,
+            등장하는 구단과 선수는 모두 가상입니다.
+          </Footnote>
+        </Container>
+      </ListSection>
+
+      {trailerGame?.trailer && (
+        <TrailerDialog trailer={trailerGame.trailer} title={trailerGame.title} onClose={closeTrailer} />
+      )}
+    </>
+  );
+};

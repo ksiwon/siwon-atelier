@@ -9,6 +9,13 @@ export interface Slide {
   objectPosition?: string;
 }
 
+/** A landscape (16:9) trailer, kept under the 25 MiB static-asset limit. */
+export interface Trailer {
+  src: string;
+  /** Still shown before the video starts. */
+  poster: string;
+}
+
 export interface Game {
   id: string;
   title: string;
@@ -30,7 +37,14 @@ export interface Game {
   accent: string;
   /** The two shots the hero cuts between: the key visual first, then the game in play. */
   heroShots: [Slide, Slide];
+  trailer?: Trailer;
 }
+
+/** `/game-video/<id>.mp4` with its poster `/game-video/<id>.webp`. */
+const trailer = (id: string): Trailer => ({
+  src: `/game-video/${id}.mp4`,
+  poster: `/game-video/${id}.webp`,
+});
 
 /** `/game-art/<dir>/1.webp … <count>.webp`, each with a `t<n>.webp` thumbnail. */
 const slides = (dir: string, count: number, contain: Record<number, string> = {}): Slide[] =>
@@ -72,6 +86,7 @@ export const games: Game[] = [
     link: 'https://pokekart.siwon.it.kr',
     accent: '#ffd23f',
     heroShots: [shot('pokekart', 1), shot('pokekart', 2)],
+    trailer: trailer('pokekart'),
   },
   {
     id: 'cosmic-gold',
@@ -84,6 +99,7 @@ export const games: Game[] = [
     link: 'https://cosmic.siwon.it.kr',
     accent: '#f2a93b',
     heroShots: [shot('cosmic-gold', 1), shot('cosmic-gold', 2)],
+    trailer: trailer('cosmic-gold'),
     note: ROM_NOTE,
   },
   {
@@ -97,6 +113,7 @@ export const games: Game[] = [
     link: 'https://radiant.siwon.it.kr',
     accent: '#c9d1de',
     heroShots: [shot('radiant-platinum', 1), shot('radiant-platinum', 3)],
+    trailer: trailer('radiant-platinum'),
     note: ROM_NOTE,
   },
   {
@@ -111,6 +128,7 @@ export const games: Game[] = [
     link: 'https://aegis.siwon.it.kr',
     accent: '#5ea2f2',
     heroShots: [shot('pokemon-aegis', 1), shot('pokemon-aegis', 2)],
+    trailer: trailer('pokemon-aegis'),
   },
   {
     id: 'pokerhythm',
@@ -123,6 +141,7 @@ export const games: Game[] = [
     link: 'https://pokerhythm.siwon.it.kr',
     accent: '#f0875a',
     heroShots: [shot('pokerhythm', 1), shot('pokerhythm', 4)],
+    trailer: trailer('pokerhythm'),
   },
   {
     id: 'pokuiz',
@@ -136,6 +155,7 @@ export const games: Game[] = [
     link: 'https://pokuiz.siwon.it.kr',
     accent: '#f0789a',
     heroShots: [shot('pokuiz', 1), shot('pokuiz', 4)],
+    trailer: trailer('pokuiz'),
   },
   {
     id: 'pangea',
@@ -150,6 +170,7 @@ export const games: Game[] = [
     accent: '#58c8b4',
     // The world map is shown whole, on the same sea colour as in the gallery.
     heroShots: [shot('pangea', 1), shot('pangea', 2, { contain: '#62a5d3' })],
+    trailer: trailer('pangea'),
     status: '개발 중',
     note: ROM_NOTE,
   },
@@ -165,5 +186,6 @@ export const games: Game[] = [
     link: 'https://bgm.siwon.it.kr',
     accent: '#63cf88',
     heroShots: [shot('bgm-tycoon', 'key'), shot('bgm-tycoon', 2)],
+    trailer: trailer('bgm-tycoon'),
   },
 ];
