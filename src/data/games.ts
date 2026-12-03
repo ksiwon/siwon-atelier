@@ -5,6 +5,8 @@ export interface Slide {
   thumb: string;
   /** Show the whole image (letterboxed on `background`) instead of cropping to the frame. */
   contain?: { background: string };
+  /** Where a slide is cropped to fit a frame, the part to keep (CSS `object-position`). */
+  objectPosition?: string;
 }
 
 export interface Game {
@@ -22,7 +24,9 @@ export interface Game {
   status?: string;
   /** Something a player needs to know before starting. */
   note?: string;
-  /** One restrained colour per game, used by the hero for its button, progress and glow. */
+  /** One restrained colour per game. It marks the game's number and status badge, the frame
+   *  of the current thumbnail, and in the hero the progress bar, shot marks and focus rings.
+   *  Buttons do not use it. */
   accent: string;
   /** The two shots the hero cuts between: the key visual first, then the game in play. */
   heroShots: [Slide, Slide];
@@ -39,10 +43,17 @@ const slides = (dir: string, count: number, contain: Record<number, string> = {}
     };
   });
 
-/** Hero shots are picked by file name, so key art that is not a gallery slide can be used too. */
-const shot = (dir: string, name: number | string): Slide => ({
+/** Hero shots are picked by file name, so key art that is not a gallery slide can be used too.
+ *  `contain` is the colour to letterbox on, for a shot that must be shown whole. */
+const shot = (
+  dir: string,
+  name: number | string,
+  opts: { contain?: string; objectPosition?: string } = {},
+): Slide => ({
   src: `/game-art/${dir}/${name}.webp`,
   thumb: `/game-art/${dir}/t${name}.webp`,
+  contain: opts.contain ? { background: opts.contain } : undefined,
+  objectPosition: opts.objectPosition,
 });
 
 const ROM_NOTE =
@@ -137,7 +148,8 @@ export const games: Game[] = [
     slides: slides('pangea', 6, { 2: '#62a5d3', 3: '#62a5d3', 4: '#60a6d3', 5: '#60a6d3', 6: '#60a6d3' }),
     link: 'https://pangea.siwon.it.kr',
     accent: '#58c8b4',
-    heroShots: [shot('pangea', 1), shot('pangea', 2)],
+    // The world map is shown whole, on the same sea colour as in the gallery.
+    heroShots: [shot('pangea', 1), shot('pangea', 2, { contain: '#62a5d3' })],
     status: '개발 중',
     note: ROM_NOTE,
   },

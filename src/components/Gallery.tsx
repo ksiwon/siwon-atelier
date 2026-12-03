@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import styled, { useTheme } from 'styled-components';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -10,11 +11,6 @@ const Root = styled.div`
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-
-  &:focus-visible {
-    outline: 1px solid ${({ theme }) => theme.colors.borderHover};
-    outline-offset: 4px;
-  }
 `;
 
 /* While a shot is on its way, its thumbnail stands in (softened), so the frame is never empty. */
@@ -167,6 +163,9 @@ const Backdrop = styled.div`
   justify-content: center;
   padding: ${({ theme }) => theme.spacing['2xl']} ${({ theme }) => theme.spacing.md};
   background: rgba(8, 9, 12, 0.94);
+  /* Pinch-zoom on the shot is fine; a drag must not scroll or chain to the page behind. */
+  overscroll-behavior: contain;
+  touch-action: pinch-zoom;
 `;
 
 const LargeImage = styled.img`
@@ -195,6 +194,11 @@ const CloseButton = styled.button`
   &:hover {
     color: ${({ theme }) => theme.colors.text};
   }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.text};
+    outline-offset: 2px;
+  }
 `;
 
 const LargeNav = styled.button<{ $side: 'left' | 'right' }>`
@@ -208,6 +212,11 @@ const LargeNav = styled.button<{ $side: 'left' | 'right' }>`
   &:hover {
     color: ${({ theme }) => theme.colors.text};
   }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.text};
+    outline-offset: 2px;
+  }
 `;
 
 const LargeCounter = styled.span`
@@ -216,7 +225,7 @@ const LargeCounter = styled.span`
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  color: ${({ theme }) => theme.colors.textDim};
+  color: ${({ theme }) => theme.colors.textMuted};
 `;
 
 const SWIPE_PX = 40;
@@ -235,12 +244,55 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState<Record<string, boolean>>({});
   const [engaged, setEngaged] = useState(false);
-  const touchX = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
   const zoomRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const count = slides.length;
 
-  const go = (delta: number) => setIndex((i) => (i + delta + count) % count);
+  // Stepping is a real use of the gallery, so it also lets the neighbours start loading.
+  const go = (delta: number) => {
+    setEngaged(true);
+    setIndex((i) => (i + delta + count) % count);
+  };
+  const show = (i: number) => {
+    setEngaged(true);
+    setIndex(i);
+  };
+
+  const onSwipeStart = (e: TouchEvent) => {
+    // A second finger means a pinch, not a swipe.
+    touchStart.current =
+      e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+  const onSwipeEnd = (e: TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    // Mostly-horizontal only: a vertical page scroll that drifts sideways must not turn the slide.
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
+  };
+  const onSwipeCancel = () => {
+    touchStart.current = null;
+  };
+
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+
+  // Roving tabindex: while the keyboard is in the thumbnail strip, focus follows the current slide.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (
+      active &&
+      active !== thumbRefs.current[index] &&
+      thumbRefs.current.includes(active as HTMLButtonElement)
+    ) {
+      thumbRefs.current[index]?.focus();
+    }
+  }, [index]);
 
   // Only the shown slide is fetched up front. Once someone reaches for this gallery, warm the
   // neighbours so stepping feels instant; before that, a page full of galleries stays light.
@@ -252,22 +304,43 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
     });
   }, [engaged, index, slides, count]);
 
-  // Enlarged view: Esc closes, arrows step, page behind does not scroll.
+  // Enlarged view: Esc closes, arrows step, Tab stays inside, page behind does not scroll.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
       if (e.key === 'ArrowLeft') setIndex((i) => (i - 1 + count) % count);
       if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % count);
+      if (e.key === 'Tab') {
+        const dialog = dialogRef.current;
+        const buttons = dialog?.querySelectorAll<HTMLButtonElement>('button');
+        if (!dialog || !buttons || buttons.length === 0) return;
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        const active = document.activeElement;
+        if (!dialog.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    // The viewport scrolls on <html> (it has its own overflow), so that is the element to lock;
+    // hiding overflow on <body> alone would not stop the page behind.
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
     closeRef.current?.focus();
     const zoomButton = zoomRef.current;
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
+      root.style.overflow = prevOverflow;
       zoomButton?.focus();
     };
   }, [open, count]);
@@ -289,11 +362,11 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
       role="group"
       aria-roledescription="carousel"
       aria-label={`${title} 스크린샷`}
-      tabIndex={0}
-      onPointerEnter={() => setEngaged(true)}
-      onTouchStart={() => setEngaged(true)}
       onFocus={() => setEngaged(true)}
       onKeyDown={(e) => {
+        // Keys from the enlarged view bubble here through the portal; its window listener
+        // already steps, so stepping here too would move two slides per press.
+        if (open) return;
         if (e.key === 'ArrowLeft') go(-1);
         if (e.key === 'ArrowRight') go(1);
       }}
@@ -301,13 +374,16 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
       <Stage
         $background={current.contain?.background}
         $placeholder={current.contain ? undefined : current.thumb}
-        onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          if (touchX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchX.current;
-          touchX.current = null;
-          if (Math.abs(dx) > SWIPE_PX) go(dx < 0 ? 1 : -1);
+        onTouchStart={onSwipeStart}
+        onTouchEnd={onSwipeEnd}
+        onTouchCancel={onSwipeCancel}
+        // A mouse that settles on the shot is about to use it; one passing over while scrolling is not.
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'mouse') return;
+          window.clearTimeout(hoverTimer.current);
+          hoverTimer.current = window.setTimeout(() => setEngaged(true), 200);
         }}
+        onPointerLeave={() => window.clearTimeout(hoverTimer.current)}
       >
         <ZoomButton ref={zoomRef} onClick={() => setOpen(true)} aria-label="스크린샷 크게 보기">
           <MainImage
@@ -323,10 +399,11 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
             onError={() => markLoaded(current.src)}
           />
         </ZoomButton>
-        <NavButton $side="left" onClick={() => go(-1)} aria-label="이전 스크린샷">
+        {/* Pointer-only: the keyboard steps with ←/→ from the zoom button or the thumbnails. */}
+        <NavButton $side="left" tabIndex={-1} onClick={() => go(-1)} aria-label="이전 스크린샷">
           <ChevronLeft size={18} />
         </NavButton>
-        <NavButton $side="right" onClick={() => go(1)} aria-label="다음 스크린샷">
+        <NavButton $side="right" tabIndex={-1} onClick={() => go(1)} aria-label="다음 스크린샷">
           <ChevronRight size={18} />
         </NavButton>
         <Counter>{index + 1} / {count}</Counter>
@@ -336,8 +413,12 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
         {slides.map((slide, i) => (
           <Thumb
             key={slide.src}
+            ref={(el) => {
+              thumbRefs.current[i] = el;
+            }}
+            tabIndex={i === index ? 0 : -1}
             $active={i === index}
-            onClick={() => setIndex(i)}
+            onClick={() => show(i)}
             aria-label={`스크린샷 ${i + 1}`}
             aria-current={i === index}
           >
@@ -351,10 +432,14 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
       {open &&
         createPortal(
           <Backdrop
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={`${title} 스크린샷 ${index + 1} / ${count}`}
             onClick={() => setOpen(false)}
+            onTouchStart={onSwipeStart}
+            onTouchEnd={onSwipeEnd}
+            onTouchCancel={onSwipeCancel}
           >
             <LargeImage
               src={current.src}

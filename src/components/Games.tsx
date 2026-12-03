@@ -146,7 +146,6 @@ const PlayLink = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: ${({ theme }) => theme.spacing.lg};
   padding: 0 22px;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -181,13 +180,33 @@ const PlayLink = styled.a`
   }
 `;
 
+/* The play button and, for games that need one, the ROM badge beside it. */
+const PlayRow = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: ${({ theme }) => theme.spacing.lg};
+`;
+
+/* Same badge as the hero's: square, hairline ring. */
+const RomBadge = styled.span`
+  padding: 5px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: ${({ theme }) => theme.colors.text};
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+`;
+
 const Footnote = styled.p`
   ${typo('caption')}
   max-width: 62em;
   margin-top: ${({ theme }) => theme.spacing.xl};
   line-height: 1.7;
   word-break: keep-all;
-  color: ${({ theme }) => theme.colors.textDim};
+  color: ${({ theme }) => theme.colors.textMuted};
 `;
 
 export const Games = () => (
@@ -199,8 +218,8 @@ export const Games = () => (
         <ListHead>
           <ListTitle>게임 소개</ListTitle>
           <Intro>
-            직접 만든 포켓몬 팬 게임들과 오리지널 야구 경영 게임입니다. 모두 브라우저에서 바로 플레이할 수
-            있습니다.
+            직접 만든 포켓몬 팬 게임들과 오리지널 야구 경영 게임입니다. 대부분 브라우저에서 바로 플레이할 수 있고,
+            일부는 원작 게임 파일(롬)이 필요합니다.
           </Intro>
         </ListHead>
 
@@ -223,16 +242,22 @@ export const Games = () => (
                   <Tagline>{game.tagline}</Tagline>
                   <Desc>{game.description}</Desc>
 
+                  {game.status && (
+                    <Note>아직 개발 중인 게임입니다. 미완성인 부분이 있고 내용이 바뀔 수 있습니다.</Note>
+                  )}
                   {game.note && <Note>{game.note}</Note>}
 
-                  <PlayLink
-                    href={game.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${game.title} 플레이하기 (새 탭에서 열림)`}
-                  >
-                    플레이하기 <ArrowUpRight size={16} />
-                  </PlayLink>
+                  <PlayRow>
+                    <PlayLink
+                      href={game.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${game.title} 플레이하기 (새 탭에서 열림${game.note ? ', 원작 롬 필요' : ''})`}
+                    >
+                      플레이하기 <ArrowUpRight size={16} />
+                    </PlayLink>
+                    {game.note && <RomBadge>롬 필요</RomBadge>}
+                  </PlayRow>
                 </Info>
               </Entry>
             );

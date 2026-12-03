@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent, TouchEvent } from 'react';
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  TouchEvent,
+} from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
@@ -11,13 +17,28 @@ import { GameMeta, metaRow } from './GameMeta';
 const DWELL_MS = 7000; // how long one game stays on stage
 const CUT_AT = 0.5; // share of the dwell after which the second shot cuts in
 const SWIPE_PX = 44;
+const TOUCH_HOLD_MS = 4000; // how long a touch keeps the stage from advancing on its own
+const WORDS_OUT_S = 0.22; // the outgoing game's words fade for this long…
+const WORDS_IN_DELAY_S = 0.24; // …and the incoming game's words start after this
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const EASE_WIPE = [0.76, 0, 0.24, 1] as const;
 
 /* Two columns: desktops and tablets on their side, plus phones held sideways. */
 const SHORT = '@media (min-width: 620px) and (orientation: landscape) and (max-height: 540px)';
 const WIDE = `@media (min-width: 900px), ${SHORT.replace('@media ', '')}`;
+/* A phone held sideways that is still too narrow for the lineup to become a grid. */
+const SHORT_STRIP =
+  '@media (min-width: 620px) and (max-width: 899px) and (orientation: landscape) and (max-height: 540px)';
 const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const ROM_HINT = '플레이하려면 원작 게임 파일(롬)이 필요합니다.';
+const NO_INSTALL_HINT = '설치 없이 브라우저에서 바로 열립니다.';
+const IN_DEVELOPMENT_HINT = '아직 개발 중인 게임입니다. 미완성인 부분이 있고 내용이 바뀔 수 있습니다.';
+const HOLD_NOTE = '화면이나 목록에 마우스를 올리거나 조작하는 동안에는 잠시 멈춥니다';
+
+/** Data-saver mode: nothing is fetched ahead, and the stage waits to be asked before it runs. */
+const prefersSaveData = () =>
+  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
 /* ─── Shell ─── */
 const Root = styled.section`
@@ -149,6 +170,13 @@ const PageSub = styled.p`
   }
 `;
 
+/* The second half of the line only where the header row has room for it. */
+const PageSubMore = styled.span`
+  @media (max-width: 599px) {
+    display: none;
+  }
+`;
+
 const Controls = styled.div`
   display: flex;
   align-items: center;
@@ -260,17 +288,27 @@ const ShotLayer = styled(motion.div)`
 `;
 
 /* Until the full shot arrives, its thumbnail stands in, softened so it reads as light
-   rather than as a broken image. */
-const ShotInner = styled(motion.div)<{ $placeholder: string }>`
+   rather than as a broken image. A shot that is shown whole sits on a flat colour instead,
+   which also fills the bars beside it; that colour is drawn here, on the part that slides and
+   dims during a wipe, and reaches far enough past the frame to stay under it throughout. */
+const ShotInner = styled(motion.div)<{ $placeholder: string; $fill?: string }>`
   position: absolute;
   inset: 0;
 
   &::before {
     content: '';
     position: absolute;
-    inset: -6%;
-    background: center / cover no-repeat ${({ $placeholder }) => `url(${$placeholder})`};
-    filter: blur(12px);
+    ${({ $placeholder, $fill }) =>
+      $fill
+        ? css`
+            inset: -12%;
+            background: ${$fill};
+          `
+        : css`
+            inset: -6%;
+            background: center / cover no-repeat url(${$placeholder});
+            filter: blur(12px);
+          `}
   }
 `;
 
@@ -279,13 +317,20 @@ const drift = keyframes`
   to   { transform: scale(1.085); }
 `;
 
-const ShotImage = styled.img<{ $loaded: boolean; $origin: string; $still: boolean }>`
+const ShotImage = styled.img<{
+  $loaded: boolean;
+  $origin: string;
+  $still: boolean;
+  $contain: boolean;
+  $position?: string;
+}>`
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
-  object-fit: cover;
+  object-fit: ${({ $contain }) => ($contain ? 'contain' : 'cover')};
+  object-position: ${({ $position }) => $position ?? 'center'};
   opacity: ${({ $loaded }) => ($loaded ? 1 : 0)};
   transition: opacity 0.5s ease;
   transform-origin: ${({ $origin }) => $origin};
@@ -339,12 +384,18 @@ const WordStack = styled.div`
   min-width: 0;
 `;
 
-const WordBlock = styled(motion.div)`
+const WordBlock = styled(motion.div)<{ $active: boolean }>`
   grid-area: 1 / 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  /* Hidden blocks leave the page once their fade is over. This is CSS rather than part of the
+     animation on purpose: if the fade is cut short because the game comes straight back, the
+     end state still follows the prop, where an animation's "when done" step would hide the
+     block that is now on show. */
+  visibility: ${({ $active }) => ($active ? 'visible' : 'hidden')};
+  transition: visibility 0s linear ${({ $active }) => ($active ? '0s' : `${WORDS_OUT_S}s`)};
 
   /* Beside the screen, shorter blocks sit on the buttons rather than float above them. */
   ${WIDE} {
@@ -432,6 +483,14 @@ const Actions = styled.div`
   ${SHORT} {
     margin-top: 14px;
   }
+
+  /* On the narrowest phones the two buttons only fit side by side with less padding (see
+     below); should even that be too wide, the second one drops to its own row rather than
+     being cut off at the edge. */
+  @media (max-width: 359px) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 `;
 
 const actionBase = css`
@@ -494,6 +553,10 @@ const PlayButton = styled.a`
     min-width: 0;
     padding: 0 24px;
   }
+
+  @media (max-width: 359px) {
+    padding: 0 16px;
+  }
 `;
 
 const DetailButton = styled.a`
@@ -515,13 +578,51 @@ const DetailButton = styled.a`
   ${WIDE} {
     padding: 0 26px;
   }
+
+  @media (max-width: 359px) {
+    padding: 0 12px;
+  }
 `;
 
-const Hint = styled.p`
-  ${typo('caption')}
+/* What to know before pressing play. Every game's note shares one grid cell, like the words
+   above, so the block is as tall as the longest note and the lineup below never moves. */
+const HintStack = styled.div`
+  display: grid;
+  min-width: 0;
   margin-top: 12px;
+`;
+
+const Hint = styled.div<{ $active: boolean }>`
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: ${({ $active }) => ($active ? 1 : 0)};
+  visibility: ${({ $active }) => ($active ? 'visible' : 'hidden')};
+  transition: opacity 0.2s ease, visibility 0s linear ${({ $active }) => ($active ? '0s' : '0.2s')};
+`;
+
+const HintLine = styled.p`
+  ${typo('caption')}
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
   word-break: keep-all;
-  color: rgba(222, 222, 222, 0.5);
+  color: rgba(222, 222, 222, 0.78);
+`;
+
+/* Same badge as the one beside the play button in the list below. */
+const RomBadge = styled.span`
+  flex-shrink: 0;
+  padding: 5px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: ${({ theme }) => theme.colors.text};
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
 `;
 
 /* ─── Lineup: every game, always on screen ─── */
@@ -539,7 +640,8 @@ const LineupHead = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  /* The strip below keeps 4px of its own above the cards (see Lineup). */
+  margin-bottom: 10px;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -562,13 +664,19 @@ const LineupHead = styled.div`
   ${WIDE} {
     margin-bottom: 18px;
   }
+
+  ${SHORT_STRIP} {
+    margin-bottom: 14px;
+  }
 `;
 
+/* A box that scrolls sideways also clips what sticks out above and below it, so the strip
+   keeps 4px on both sides for the cards' focus ring (3px offset + 1px line). */
 const Lineup = styled.div`
   display: flex;
   gap: 10px;
   margin: 0 calc(-1 * var(--gutter));
-  padding: 0 var(--gutter) 4px;
+  padding: 4px var(--gutter);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -633,6 +741,12 @@ const Fill = styled.span<{ $full: boolean }>`
   background-color: var(--accent);
   transform-origin: 0 50%;
   transform: scaleX(${({ $full }) => ($full ? 1 : 0)});
+  transition: background-color 0.2s ease;
+
+  /* While something is briefly holding the stage, the bar goes grey: stopped, not stuck. */
+  ${Root}[data-held] & {
+    background-color: rgba(255, 255, 255, 0.55);
+  }
 `;
 
 const CardThumb = styled.span<{ $active: boolean }>`
@@ -674,7 +788,7 @@ const CardIndex = styled.span`
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: rgba(222, 222, 222, 0.45);
+  color: rgba(222, 222, 222, 0.7);
 `;
 
 const CardTitle = styled.span`
@@ -697,7 +811,7 @@ const CardGenre = styled.span`
   white-space: nowrap;
   font-size: 0.75rem;
   line-height: 1.4;
-  color: rgba(222, 222, 222, 0.5);
+  color: rgba(222, 222, 222, 0.7);
 
   @media (min-width: 900px) {
     display: block;
@@ -705,7 +819,9 @@ const CardGenre = styled.span`
 `;
 
 /* ─── Motion ─── */
-type Trans = { dir: 1 | -1; kind: 'wipe' | 'cut'; reduced: boolean };
+/* `seq` counts transitions: every wipe and every cut puts a new layer on the screen, and the
+   count is that layer's id (see LayerStack). */
+type Trans = { dir: 1 | -1; kind: 'wipe' | 'cut'; reduced: boolean; seq: number };
 
 const layerVariants = {
   enter: (t: Trans) =>
@@ -752,21 +868,26 @@ const innerVariants = {
       : { x: '0%' },
 };
 
+/* Opacity only. Whether a block is visible at all is WordBlock's CSS, not a step that runs
+   "when the fade is done" — see the note there. */
 const blockVariants = {
   hide: {
     opacity: 0,
-    transition: { duration: 0.22, ease: 'easeIn' },
-    transitionEnd: { visibility: 'hidden' as const },
+    transition: { duration: WORDS_OUT_S, ease: 'easeIn' },
   },
   show: {
     opacity: 1,
-    visibility: 'visible' as const,
-    transition: { duration: 0.2, delay: 0.24, delayChildren: 0.26, staggerChildren: 0.085 },
+    transition: {
+      duration: 0.2,
+      delay: WORDS_IN_DELAY_S,
+      delayChildren: 0.26,
+      staggerChildren: 0.085,
+    },
   },
 };
 
 const lineVariants = (reduced: boolean) => ({
-  hide: reduced ? { y: '0%' } : { y: '104%', transition: { duration: 0.22 } },
+  hide: reduced ? { y: '0%' } : { y: '104%', transition: { duration: WORDS_OUT_S } },
   show: { y: '0%', transition: { duration: 0.85, ease: EASE_OUT } },
 });
 
@@ -783,6 +904,53 @@ const counterVariants = {
 
 const KEN_BURNS_ORIGINS = ['32% 38%', '68% 60%', '62% 34%', '36% 64%'];
 
+/* ─── Layers that replace one another ─── */
+type LayerStackProps = {
+  /** Id of the layer on show. Each new id brings a new layer in; an id is never used twice. */
+  id: number;
+  /** Handed to the variants of the layer coming in and of the ones going out. */
+  custom?: unknown;
+  /** The layer on show. Layers on their way out keep the content they last had. */
+  children: ReactElement;
+};
+
+/**
+ * Shows `children` as the newest of a stack of layers, and keeps each replaced layer mounted
+ * until its exit animation is over.
+ *
+ * Every layer has an AnimatePresence to itself rather than all of them sharing one. Shared,
+ * this version of framer-motion (10.18) loses track of its children once changes overlap: a
+ * child whose key comes back while it is still leaving is never let go of (next, then
+ * previous, within a second), and when three changes run into one another a child that is
+ * still leaving is dropped on the spot. Both show as the picture underneath vanishing and the
+ * dark frame flashing through. With a single child that comes once and goes once, under an
+ * id that is never reused, AnimatePresence has nothing to mix up.
+ */
+const LayerStack = ({ id, custom, children }: LayerStackProps) => {
+  const [first] = useState(id);
+  const [ids, setIds] = useState([id]);
+  // A new id joins the list in the very render that asks for it, so that the layer it
+  // replaces is still mounted to animate out. (Setting state while rendering is the
+  // documented way to derive state from a prop; React re-renders at once with the new list.)
+  const list = ids[ids.length - 1] === id ? ids : [...ids, id];
+  if (list !== ids) setIds(list);
+
+  return (
+    <>
+      {list.map((layer) => (
+        <AnimatePresence
+          key={layer}
+          initial={layer !== first}
+          custom={custom}
+          onExitComplete={() => setIds((now) => now.filter((other) => other !== layer))}
+        >
+          {layer === id ? children : null}
+        </AnimatePresence>
+      ))}
+    </>
+  );
+};
+
 /**
  * Showcase at the top of /games: one game at a time on a large "screen" that cuts between
  * its key visual and the game in play, with the whole lineup as a strip underneath.
@@ -793,13 +961,22 @@ export const GamesHero = () => {
 
   const [index, setIndex] = useState(0);
   const [shot, setShot] = useState<0 | 1>(0);
-  const [trans, setTrans] = useState<Trans>({ dir: 1, kind: 'wipe', reduced });
+  const [trans, setTrans] = useState<Trans>({ dir: 1, kind: 'wipe', reduced, seq: 0 });
+  // How many times a game has been put on stage: the id of the backdrop and counter layers,
+  // as `trans.seq` is the screen's, except that it stays put when the screen only cuts.
+  const [visit, setVisit] = useState(0);
+  // The game the words, the note and the buttons are showing. It follows `index` a moment
+  // later, when the new game's words start to appear, so that a button never opens a game
+  // other than the one whose title is on screen.
+  const [shownIndex, setShownIndex] = useState(0);
   const [loaded, setLoaded] = useState<Record<string, boolean>>({});
 
   // Auto-advance runs only while nothing below says "hold on".
-  const [userPaused, setUserPaused] = useState(false);
+  const [saveData] = useState(prefersSaveData);
+  const [userPaused, setUserPaused] = useState(saveData);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [touchHeld, setTouchHeld] = useState(false);
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(() => !document.hidden);
 
@@ -809,10 +986,13 @@ export const GamesHero = () => {
   const fillRef = useRef<HTMLSpanElement>(null);
   const elapsed = useRef(0);
   const shotRef = useRef<0 | 1>(0);
+  const seqRef = useRef(0);
   const requested = useRef(new Set<string>());
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const touchTimer = useRef<number | undefined>(undefined); // set while a touch hold is running
 
   const game = games[index];
+  const shown = games[shownIndex];
   const [keyShot, playShot] = game.heroShots;
   const current = game.heroShots[shot];
   const keyReady = !!loaded[keyShot.src];
@@ -849,7 +1029,9 @@ export const GamesHero = () => {
     (next: number, dir: 1 | -1) => {
       elapsed.current = 0;
       shotRef.current = 0;
-      setTrans({ dir, kind: 'wipe', reduced });
+      seqRef.current += 1;
+      setTrans({ dir, kind: 'wipe', reduced, seq: seqRef.current });
+      setVisit((v) => v + 1);
       setShot(0);
       setIndex(next);
     },
@@ -861,15 +1043,36 @@ export const GamesHero = () => {
     [index, select, total],
   );
 
-  // Once the key visual is in, quietly fetch what comes next: this game's second shot and
-  // the next game's key visual (plus its thumbnail, which lights the backdrop).
+  // A finger on the stage or the lineup holds the current game for a few seconds after the
+  // last touch, the way a resting mouse does: without it the strip would be pulled back to
+  // the active card while it is being scrolled by hand.
+  const holdForTouch = useCallback(() => {
+    setTouchHeld(true);
+    window.clearTimeout(touchTimer.current);
+    touchTimer.current = window.setTimeout(() => {
+      touchTimer.current = undefined;
+      setTouchHeld(false);
+    }, TOUCH_HOLD_MS);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
+
+  // The words leave first and the new ones come in after; the buttons change over with them.
   useEffect(() => {
-    if (!keyReady) return;
+    const timer = window.setTimeout(() => setShownIndex(index), WORDS_IN_DELAY_S * 1000);
+    return () => window.clearTimeout(timer);
+  }, [index]);
+
+  // Once the key visual is in, quietly fetch what comes next: this game's second shot and
+  // the next game's key visual (plus its thumbnail, which lights the backdrop). In data-saver
+  // mode nothing is fetched ahead until the visitor starts the stage themselves.
+  useEffect(() => {
+    if (!keyReady || (saveData && userPaused)) return;
     const next = games[(index + 1) % total];
     if (!reduced) warm(playShot.src);
     warm(next.heroShots[0].src);
     warm(next.heroShots[0].thumb);
-  }, [index, keyReady, playShot.src, reduced, total, warm]);
+  }, [index, keyReady, playShot.src, reduced, saveData, total, userPaused, warm]);
 
   useEffect(() => {
     const onVisibility = () => setTabVisible(!document.hidden);
@@ -887,8 +1090,10 @@ export const GamesHero = () => {
     return () => io.disconnect();
   }, []);
 
-  const playing =
-    !reduced && !userPaused && !hovered && !focused && inView && tabVisible && keyReady;
+  // What could run at all, and what is briefly keeping it from running.
+  const runnable = !reduced && !userPaused && inView && tabVisible && keyReady;
+  const held = runnable && (hovered || focused || touchHeld);
+  const playing = runnable && !held;
 
   // The clock. It only counts while playing, so a pause resumes exactly where it stopped.
   useEffect(() => {
@@ -902,7 +1107,8 @@ export const GamesHero = () => {
       if (fillRef.current) fillRef.current.style.transform = `scaleX(${p})`;
       if (p >= CUT_AT && shotRef.current === 0 && playReady) {
         shotRef.current = 1;
-        setTrans({ dir: 1, kind: 'cut', reduced: false });
+        seqRef.current += 1;
+        setTrans({ dir: 1, kind: 'cut', reduced: false, seq: seqRef.current });
         setShot(1);
       }
       if (p >= 1) {
@@ -941,10 +1147,19 @@ export const GamesHero = () => {
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
   };
 
-  // A mouse resting on the stage or the lineup holds the current game; touch never "hovers".
+  // A mouse resting on the stage or the lineup holds the current game. Touch never "hovers",
+  // so a finger (or pen) put down there holds it for a few seconds instead.
   const hold = {
     onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setHovered(true),
     onPointerLeave: (e: PointerEvent) => e.pointerType === 'mouse' && setHovered(false),
+    onPointerDown: (e: PointerEvent) => e.pointerType !== 'mouse' && holdForTouch(),
+  };
+
+  // Dragging the strip keeps the hold alive for as long as it moves, momentum included. A
+  // scroll only ever extends a hold that a touch began: the strip also scrolls by itself when
+  // the stage advances (see above), and that must not stop the stage.
+  const onLineupScroll = () => {
+    if (touchTimer.current !== undefined) holdForTouch();
   };
 
   const line = lineVariants(reduced);
@@ -956,6 +1171,7 @@ export const GamesHero = () => {
       role="region"
       aria-roledescription="carousel"
       aria-label="게임 라인업"
+      data-held={held ? '' : undefined}
       style={{ '--accent': game.accent } as CSSProperties}
       onKeyDown={onKeyDown}
       onFocus={(e) => {
@@ -967,9 +1183,9 @@ export const GamesHero = () => {
       }}
     >
       <Backdrop aria-hidden="true">
-        <AnimatePresence initial={false}>
+        <LayerStack id={visit}>
           <BackdropLayer
-            key={game.id}
+            key={visit}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -977,14 +1193,16 @@ export const GamesHero = () => {
           >
             <BackdropImage src={keyShot.thumb} alt="" decoding="async" />
           </BackdropLayer>
-        </AnimatePresence>
+        </LayerStack>
       </Backdrop>
 
       <Inner>
         <Head>
           <Eyebrow>
             <PageTitle>Games</PageTitle>
-            <PageSub>브라우저에서 바로 플레이</PageSub>
+            <PageSub>
+              브라우저에서 플레이<PageSubMore> · 일부는 원작 롬 필요</PageSubMore>
+            </PageSub>
           </Eyebrow>
 
           <Controls>
@@ -993,9 +1211,9 @@ export const GamesHero = () => {
             </IconButton>
             <Counter aria-hidden="true">
               <CounterNow>
-                <AnimatePresence initial={false} custom={trans.dir}>
+                <LayerStack id={visit} custom={trans.dir}>
                   <motion.span
-                    key={index}
+                    key={visit}
                     custom={trans.dir}
                     variants={reduced ? undefined : counterVariants}
                     initial="enter"
@@ -1005,7 +1223,7 @@ export const GamesHero = () => {
                   >
                     {pad2(index + 1)}
                   </motion.span>
-                </AnimatePresence>
+                </LayerStack>
               </CounterNow>
               <span>/ {pad2(total)}</span>
             </Counter>
@@ -1015,8 +1233,11 @@ export const GamesHero = () => {
             {!reduced && (
               <IconButton
                 onClick={() => setUserPaused((p) => !p)}
-                aria-label={userPaused ? '자동 넘김 다시 시작' : '자동 넘김 멈춤'}
+                aria-label="자동 넘김 멈춤"
                 aria-pressed={userPaused}
+                // Shown whenever the stage runs by itself, not only while it is held: a mouse
+                // that has moved up here to ask why nothing advances is no longer holding it.
+                title={userPaused ? undefined : HOLD_NOTE}
               >
                 {userPaused ? <Play size={16} /> : <Pause size={16} />}
               </IconButton>
@@ -1027,30 +1248,37 @@ export const GamesHero = () => {
         <Stage onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} {...hold}>
           <ScreenWrap>
             <Screen>
-              <AnimatePresence initial={false} custom={trans}>
+              <LayerStack id={trans.seq} custom={trans}>
                 <ShotLayer
-                  key={current.src}
+                  key={trans.seq}
                   custom={trans}
                   variants={layerVariants}
                   initial="enter"
                   animate="center"
                   exit="exit"
                 >
-                  <ShotInner custom={trans} variants={innerVariants} $placeholder={current.thumb}>
+                  <ShotInner
+                    custom={trans}
+                    variants={innerVariants}
+                    $placeholder={current.thumb}
+                    $fill={current.contain?.background}
+                  >
                     <ShotImage
                       src={current.src}
                       alt={`${game.title} ${shot === 0 ? '대표 이미지' : '플레이 화면'}`}
                       decoding="async"
                       $loaded={!!loaded[current.src]}
                       $origin={KEN_BURNS_ORIGINS[(index * 2 + shot) % KEN_BURNS_ORIGINS.length]}
-                      $still={reduced}
+                      $still={reduced || !!current.contain}
+                      $contain={!!current.contain}
+                      $position={current.objectPosition}
                       ref={checkCached}
                       onLoad={() => markLoaded(current.src)}
                       onError={() => markLoaded(current.src)}
                     />
                   </ShotInner>
                 </ShotLayer>
-              </AnimatePresence>
+              </LayerStack>
               <ScreenShade />
               {!reduced && (
                 <ShotMarks aria-hidden="true">
@@ -1071,6 +1299,7 @@ export const GamesHero = () => {
                     variants={blockVariants}
                     initial="hide"
                     animate={active ? 'show' : 'hide'}
+                    $active={active}
                     aria-hidden={!active}
                   >
                     <Clip>
@@ -1089,20 +1318,31 @@ export const GamesHero = () => {
 
             <Actions>
               <PlayButton
-                href={game.link}
+                href={shown.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${game.title} 플레이하기 (새 탭에서 열림)`}
+                aria-label={`${shown.title} 플레이하기 (새 탭에서 열림${shown.note ? ', 원작 롬 필요' : ''})`}
               >
                 플레이하기 <ArrowUpRight size={18} strokeWidth={2.4} />
               </PlayButton>
-              <DetailButton href={`#${game.id}`} aria-label={`${game.title} 자세히 보기`}>
+              <DetailButton href={`#${shown.id}`} aria-label={`${shown.title} 자세히 보기`}>
                 자세히 보기 <ArrowDown size={16} />
               </DetailButton>
             </Actions>
-            <Hint>
-              {game.note ? '플레이하려면 원작 게임 파일(롬)이 필요합니다.' : '설치 없이 브라우저에서 바로 열립니다.'}
-            </Hint>
+            <HintStack>
+              {games.map((g, i) => {
+                const active = i === shownIndex;
+                return (
+                  <Hint key={g.id} $active={active} aria-hidden={!active}>
+                    <HintLine>
+                      {g.note && <RomBadge>롬 필요</RomBadge>}
+                      <span>{g.note ? ROM_HINT : NO_INSTALL_HINT}</span>
+                    </HintLine>
+                    {g.status && <HintLine>{IN_DEVELOPMENT_HINT}</HintLine>}
+                  </Hint>
+                );
+              })}
+            </HintStack>
           </Words>
         </Stage>
 
@@ -1111,7 +1351,7 @@ export const GamesHero = () => {
             <span>전체 게임</span>
             <span>{pad2(total)}</span>
           </LineupHead>
-          <Lineup ref={lineupRef} role="group" aria-label="전체 게임">
+          <Lineup ref={lineupRef} role="group" aria-label="전체 게임" onScroll={onLineupScroll}>
             {games.map((g, i) => {
               const active = i === index;
               return (
@@ -1123,7 +1363,7 @@ export const GamesHero = () => {
                   type="button"
                   $active={active}
                   aria-current={active ? 'true' : undefined}
-                  aria-label={`${g.title}, ${g.genre}`}
+                  aria-label={`${g.title}, ${g.genre}${g.status ? `, ${g.status}` : ''}${g.note ? ', 원작 롬 필요' : ''}`}
                   onClick={() => i !== index && select(i, i > index ? 1 : -1)}
                 >
                   <Track aria-hidden="true">
