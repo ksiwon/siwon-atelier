@@ -135,11 +135,11 @@ CPU를 적게 쓰는 곡 준비는 사용자 허락(2026-12-07)으로 다시 만
 |---|---|---|
 | Aegis | `shots/reels/music/aegis-open.wav` + `bars/aegis-open.json` (`music-cands.mjs aegis-open:516:606`) | 완료. 103.98 BPM, A장조 |
 | Pokuiz | `shots/reels/music/1137-PT_GAME.wav`·`1209-SEQ_ME_PT_RESULTG.wav` + bars (`bakeMusic.ts 1137 1209` → `music.mjs`) | 완료. 박 0.723초, 첫 강박 1.071초(편집표와 같음) |
-| Pangea | `.audit/reels/music/score.wav`·`score-v.wav`·`score*.json` (`tools/reels/bake-music.ts` → `music_measure.py` → `music.py`) | 완료. `plan.json`은 옛 곡 `em-MUS_TITLE.wav`가 없어 못 만들었다. 편집에는 쓰지 않는다 |
+| Pangea | `.audit/reels/music/score.wav`·`score-v.wav`·`score*.json` (`tools/reels/bake-music.ts` → `music_measure.py` → `music.py`) | 완료. 본편은 타이틀 곡 40마디 + 창공날기 곡으로 이어 154.9초 |
 | BGM Tycoon | `temp/reels/music/takemeout.wav`·`champion.wav` + bars (`music.mjs stretch-take-me-out takemeout`, `music.mjs review-champion-anthem champion`) | 완료 |
 | BGM Tycoon | 리그 저장 `state/stove.json`·`season.json` (`setup.mjs stove season --seed=reels-1`) | 제작 첫 단계. 브라우저로 시즌을 돌린다 |
 | Pokerhythm | `probe/*.chart.json` → `music/analysis.json` (`capture.mjs --probe --chart --adhoc=…` → `music.mjs`), `assets/logo.png` (`logo.mjs`) | 제작 첫 단계. 브라우저 필요 |
-| Pangea | 지도 조각 `assets/map/layout.json` | 제작 첫 단계. 만드는 `mapdrift.py`가 리포에 없어 새로 써야 한다. 없으면 `cards.mjs`가 그 카드만 건너뛴다 |
+| Pangea | 지도 조각 `assets/map/layout.json` | 게임 타운맵 내보내기(`tools/probe/townmap-export.ts` → `.audit/townmap/`)를 `node tools/reels/mapdrift.mjs`가 줄여 둔다 |
 
 - 작업자 메모(Pangea `prep/cut-notes-*` 등)는 사라졌다. 기획은 각 리포의 `docs/promo/REELS-PLAN.md`가 기준이다. Aegis는 `docs/promo/PREP.md`도 남아 있다.
 - 작업자가 고친 `tools/reels/` 코드는 git에 올라간 적이 없어서 이전 판과 비교할 수 없다. 제작 첫 단계에서 게임마다 시험 장면 하나로 확인한다.
@@ -150,13 +150,13 @@ CPU를 적게 쓰는 곡 준비는 사용자 허락(2026-12-07)으로 다시 만
 
 | 게임 | 최종본(git 무시, 만든 맥에만) | 길이(가로 / 세로) |
 |---|---|---|
-| Pangea | `pangea/.audit/reels/out/pangea-16x9.mp4` · `-9x16.mp4` | 77.2 / 58.6초 |
+| Pangea | `pangea/.audit/reels/out/pangea-16x9.mp4` · `-9x16.mp4` | 154.9 / 58.6초 |
 | Aegis | `pokemon-td/shots/reels/out/pokemon-aegis-main-16x9.mp4` · `-9x16c.mp4` | 61.2 / 40.4초 |
 | BGM Tycoon | `bgm-tycoon/temp/reels/out/bgm-tycoon-main-16x9.mp4` · `-9x16c.mp4` | 58.5 / 33.8초 |
 | Pokerhythm | `pokerhythm/out/reels/out/pokerhythm-promo-16x9.mp4` · `-9x16c.mp4` | 85.9 / 45.3초 |
 | Pokuiz | `pokuiz/shots/reels/out/pokuiz-main-16x9.mp4` · `-9x16.mp4` | 71.5 / 45.7초 |
 
-**사이트에 싣는 법**: 가로 본편을 `public/game-video/<id>.mp4`로(Cloudflare 파일 한도 25 MiB — 24 MiB 아래면 `ffmpeg -i 원본 -c copy -movflags +faststart`, 넘으면 H.264 2-pass로 22 MiB 목표 · AAC 160k · faststart), 포스터는 영상의 좋은 한 장을 1280×720 webp(`-c:v libwebp -quality 82`)로 `<id>.webp`. 갤러리(`src/components/Gallery.tsx`)는 `games.ts`의 `trailer`가 있으면 맨 앞 장에 포스터와 가운데 재생 버튼을 둔다.
+**사이트에 싣는 법**: 가로 본편을 `public/game-video/<id>.mp4`로(Cloudflare 파일 한도 25 MiB — 24 MiB 아래면 `ffmpeg -i 원본 -c copy -movflags +faststart`, 넘으면 H.264 2-pass로 22 MiB 목표 · AAC 160k · faststart. 2분이 넘는 본편(Pangea)은 1080p로는 비트레이트가 1 Mbps 남짓이라 1280×720으로 줄여 싣는다), 포스터는 영상의 좋은 한 장을 1280×720 webp(`-c:v libwebp -quality 82`)로 `<id>.webp`. 갤러리(`src/components/Gallery.tsx`)는 `games.ts`의 `trailer`가 있으면 맨 앞 장에 포스터와 가운데 재생 버튼을 둔다.
 
 ### git에 있는 것
 - 이 문서와 레퍼런스 측정 도구: `siwon-atelier/docs/trailers/REPLAN.md` · `refgrammar.py`.
