@@ -1,13 +1,11 @@
-import { useCallback, useState } from 'react';
 import styled, { css } from 'styled-components';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { games } from '../data/games';
 import { typo } from '../styles/typography';
 import { Section, Container, List } from './Section';
 import { Gallery } from './Gallery';
 import { GamesHero } from './GamesHero';
 import { GameMeta, metaRow } from './GameMeta';
-import { TrailerDialog } from './TrailerDialog';
 
 /* The hero above already opens the page, so the list starts closer to it than a normal section. */
 const ListSection = styled(Section)`
@@ -186,14 +184,6 @@ const PlayLink = styled.a`
   ${actionButton}
 `;
 
-const TrailerButton = styled.button`
-  ${actionButton}
-
-  &:hover svg {
-    transform: none;
-  }
-`;
-
 /* The play button and, for games that need one, the ROM badge beside it. */
 const PlayRow = styled.div`
   display: flex;
@@ -224,10 +214,6 @@ const Footnote = styled.p`
 `;
 
 export const Games = () => {
-  const [trailerFor, setTrailerFor] = useState<string | null>(null);
-  const closeTrailer = useCallback(() => setTrailerFor(null), []);
-  const trailerGame = games.find((g) => g.id === trailerFor);
-
   return (
     <>
       <GamesHero />
@@ -248,7 +234,7 @@ export const Games = () => {
               return (
                 <Entry key={game.id} id={game.id} $flip={flip}>
                   <GalleryCol $flip={flip}>
-                    <Gallery slides={game.slides} title={game.title} accent={game.accent} />
+                    <Gallery slides={game.slides} title={game.title} accent={game.accent} trailer={game.trailer} />
                   </GalleryCol>
 
                   <Info $flip={flip}>
@@ -275,16 +261,6 @@ export const Games = () => {
                       >
                         플레이하기 <ArrowUpRight size={16} />
                       </PlayLink>
-                      {game.trailer && (
-                        <TrailerButton
-                          type="button"
-                          onClick={() => setTrailerFor(game.id)}
-                          aria-haspopup="dialog"
-                          aria-label={`${game.title} 소개 영상 보기`}
-                        >
-                          <Play size={15} /> 영상 보기
-                        </TrailerButton>
-                      )}
                       {game.note && <RomBadge>롬 필요</RomBadge>}
                     </PlayRow>
                   </Info>
@@ -300,10 +276,6 @@ export const Games = () => {
           </Footnote>
         </Container>
       </ListSection>
-
-      {trailerGame?.trailer && (
-        <TrailerDialog trailer={trailerGame.trailer} title={trailerGame.title} onClose={closeTrailer} />
-      )}
     </>
   );
 };

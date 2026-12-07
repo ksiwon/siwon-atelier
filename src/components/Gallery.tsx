@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import styled, { useTheme } from 'styled-components';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import type { Slide } from '../data/games';
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import type { Slide, Trailer } from '../data/games';
 import { typo } from '../styles/typography';
 
 const Root = styled.div`
@@ -52,6 +52,64 @@ const MainImage = styled.img<{ $contain: boolean; $loaded: boolean }>`
   object-fit: ${({ $contain }) => ($contain ? 'contain' : 'cover')};
   opacity: ${({ $loaded }) => ($loaded ? 1 : 0)};
   transition: opacity 0.35s ease;
+`;
+
+/* The trailer sits in the first slot: its poster until someone presses play, then the video itself. */
+const StageVideo = styled.video`
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+`;
+
+const BigPlay = styled.button`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  span {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #0e1015;
+    background: rgba(244, 245, 247, 0.92);
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+    transition: transform ${({ theme }) => theme.transitions.fast},
+      background ${({ theme }) => theme.transitions.fast};
+  }
+
+  svg {
+    margin-left: 4px;
+  }
+
+  &:hover span {
+    transform: scale(1.06);
+    background: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible span {
+    outline: 2px solid ${({ theme }) => theme.colors.text};
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 768px) {
+    span {
+      width: 60px;
+      height: 60px;
+    }
+  }
 `;
 
 const NavButton = styled.button<{ $side: 'left' | 'right' }>`
@@ -153,6 +211,21 @@ const ThumbImage = styled.img`
   object-fit: cover;
 `;
 
+/* Marks the trailer's thumbnail as a video. */
+const ThumbPlay = styled.span`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.28);
+
+  svg {
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+  }
+`;
+
 /* ─── Enlarged view ─── */
 const Backdrop = styled.div`
   position: fixed;
@@ -173,6 +246,13 @@ const LargeImage = styled.img`
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+`;
+
+const LargeVideo = styled.video`
+  display: block;
+  width: min(100%, calc((100vh - 128px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #000;
 `;
 
 const overlayButton = `
@@ -233,12 +313,17 @@ const SWIPE_PX = 40;
 interface GalleryProps {
   slides: Slide[];
   title: string;
+  /** Shown first, ahead of the screenshots: poster and a play button until it is started. */
+  trailer?: Trailer;
   /** Colour of the frame around the current thumbnail; the site accent by default. */
   accent?: string;
 }
 
-/** One large screenshot with prev/next buttons, a strip of small previews, and an enlarged view. */
-export const Gallery = ({ slides, title, accent }: GalleryProps) => {
+type Item = { kind: 'video'; trailer: Trailer } | { kind: 'image'; slide: Slide };
+
+/** The trailer (if any) then the screenshots: one large view with prev/next buttons, a strip of
+ *  small previews, and an enlarged view. */
+export const Gallery = ({ slides, title, accent, trailer }: GalleryProps) => {
   const theme = useTheme();
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
@@ -250,7 +335,13 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const count = slides.length;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  const items: Item[] = [
+    ...(trailer ? [{ kind: 'video' as const, trailer }] : []),
+    ...slides.map((slide) => ({ kind: 'image' as const, slide })),
+  ];
+  const count = items.length;
 
   // Stepping is a real use of the gallery, so it also lets the neighbours start loading.
   const go = (delta: number) => {
@@ -299,10 +390,25 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
   useEffect(() => {
     if (!engaged) return;
     [index + 1, index - 1].forEach((n) => {
-      const slide = slides[(n + count) % count];
-      new Image().src = slide.src;
+      const item = items[(n + count) % count];
+      if (item.kind === 'image') new Image().src = item.slide.src;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engaged, index, slides, count]);
+
+  // Stepping away from the trailer stops it; coming back shows the poster and play button again.
+  useEffect(() => {
+    if (items[index]?.kind === 'video') return;
+    videoRef.current?.pause();
+    setStarted(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  const playTrailer = () => {
+    setEngaged(true);
+    setStarted(true);
+    void videoRef.current?.play();
+  };
 
   // Enlarged view: Esc closes, arrows step, Tab stays inside, page behind does not scroll.
   useEffect(() => {
@@ -345,7 +451,8 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
     };
   }, [open, count]);
 
-  const current = slides[index];
+  const currentItem = items[index];
+  const current = currentItem.kind === 'image' ? currentItem.slide : null;
   const markLoaded = (src: string) => setLoaded((m) => (m[src] ? m : { ...m, [src]: true }));
   // A cached image can be complete before onLoad is attached. This ref callback must keep one
   // identity across renders: a new function each render would be re-run on every commit, set
@@ -361,19 +468,21 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
     <Root
       role="group"
       aria-roledescription="carousel"
-      aria-label={`${title} 스크린샷`}
+      aria-label={trailer ? `${title} 소개 영상과 스크린샷` : `${title} 스크린샷`}
       onFocus={() => setEngaged(true)}
       onKeyDown={(e) => {
         // Keys from the enlarged view bubble here through the portal; its window listener
         // already steps, so stepping here too would move two slides per press.
         if (open) return;
+        // The video's own controls use the arrows to seek.
+        if ((e.target as HTMLElement).tagName === 'VIDEO') return;
         if (e.key === 'ArrowLeft') go(-1);
         if (e.key === 'ArrowRight') go(1);
       }}
     >
       <Stage
-        $background={current.contain?.background}
-        $placeholder={current.contain ? undefined : current.thumb}
+        $background={currentItem.kind === 'video' ? '#000' : current?.contain?.background}
+        $placeholder={currentItem.kind === 'video' || current?.contain ? undefined : current?.thumb}
         onTouchStart={onSwipeStart}
         onTouchEnd={onSwipeEnd}
         onTouchCancel={onSwipeCancel}
@@ -385,20 +494,40 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
         }}
         onPointerLeave={() => window.clearTimeout(hoverTimer.current)}
       >
-        <ZoomButton ref={zoomRef} onClick={() => setOpen(true)} aria-label="스크린샷 크게 보기">
-          <MainImage
-            key={current.src}
-            src={current.src}
-            alt={`${title} 스크린샷 ${index + 1}`}
-            $contain={!!current.contain}
-            $loaded={!!loaded[current.src]}
-            loading="lazy"
-            decoding="async"
-            ref={checkCached}
-            onLoad={() => markLoaded(current.src)}
-            onError={() => markLoaded(current.src)}
-          />
-        </ZoomButton>
+        {currentItem.kind === 'video' ? (
+          <>
+            <StageVideo
+              ref={videoRef}
+              src={currentItem.trailer.src}
+              poster={currentItem.trailer.poster}
+              controls={started}
+              playsInline
+              preload="none"
+              aria-label={`${title} 소개 영상`}
+              onEnded={() => setStarted(false)}
+            />
+            {!started && (
+              <BigPlay type="button" onClick={playTrailer} aria-label={`${title} 소개 영상 재생`}>
+                <span><Play size={30} fill="currentColor" /></span>
+              </BigPlay>
+            )}
+          </>
+        ) : current && (
+          <ZoomButton ref={zoomRef} onClick={() => setOpen(true)} aria-label="스크린샷 크게 보기">
+            <MainImage
+              key={current.src}
+              src={current.src}
+              alt={`${title} 스크린샷 ${index + 1 - (trailer ? 1 : 0)}`}
+              $contain={!!current.contain}
+              $loaded={!!loaded[current.src]}
+              loading="lazy"
+              decoding="async"
+              ref={checkCached}
+              onLoad={() => markLoaded(current.src)}
+              onError={() => markLoaded(current.src)}
+            />
+          </ZoomButton>
+        )}
         {/* Pointer-only: the keyboard steps with ←/→ from the zoom button or the thumbnails. */}
         <NavButton $side="left" tabIndex={-1} onClick={() => go(-1)} aria-label="이전 스크린샷">
           <ChevronLeft size={18} />
@@ -406,24 +535,31 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
         <NavButton $side="right" tabIndex={-1} onClick={() => go(1)} aria-label="다음 스크린샷">
           <ChevronRight size={18} />
         </NavButton>
-        <Counter>{index + 1} / {count}</Counter>
+        {!started && <Counter>{index + 1} / {count}</Counter>}
       </Stage>
 
       <Thumbs>
-        {slides.map((slide, i) => (
+        {items.map((item, i) => (
           <Thumb
-            key={slide.src}
+            key={item.kind === 'video' ? item.trailer.src : item.slide.src}
             ref={(el) => {
               thumbRefs.current[i] = el;
             }}
             tabIndex={i === index ? 0 : -1}
             $active={i === index}
             onClick={() => show(i)}
-            aria-label={`스크린샷 ${i + 1}`}
+            aria-label={item.kind === 'video' ? '소개 영상' : `스크린샷 ${i + 1 - (trailer ? 1 : 0)}`}
             aria-current={i === index}
           >
             <ThumbFrame $active={i === index} $accent={accent ?? theme.colors.primary}>
-              <ThumbImage src={slide.thumb} alt="" loading="lazy" decoding="async" />
+              {item.kind === 'video' ? (
+                <>
+                  <ThumbImage src={item.trailer.poster} alt="" loading="lazy" decoding="async" />
+                  <ThumbPlay><Play size={14} fill="currentColor" /></ThumbPlay>
+                </>
+              ) : (
+                <ThumbImage src={item.slide.thumb} alt="" loading="lazy" decoding="async" />
+              )}
             </ThumbFrame>
           </Thumb>
         ))}
@@ -441,11 +577,23 @@ export const Gallery = ({ slides, title, accent }: GalleryProps) => {
             onTouchEnd={onSwipeEnd}
             onTouchCancel={onSwipeCancel}
           >
-            <LargeImage
-              src={current.src}
-              alt={`${title} 스크린샷 ${index + 1}`}
-              onClick={(e) => e.stopPropagation()}
-            />
+            {currentItem.kind === 'video' ? (
+              <LargeVideo
+                src={currentItem.trailer.src}
+                poster={currentItem.trailer.poster}
+                controls
+                playsInline
+                preload="none"
+                aria-label={`${title} 소개 영상`}
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : current && (
+              <LargeImage
+                src={current.src}
+                alt={`${title} 스크린샷 ${index + 1 - (trailer ? 1 : 0)}`}
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
             <CloseButton ref={closeRef} onClick={() => setOpen(false)} aria-label="닫기">
               <X size={22} />
             </CloseButton>
