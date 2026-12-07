@@ -146,7 +146,17 @@ CPU를 적게 쓰는 곡 준비는 사용자 허락(2026-12-07)으로 다시 만
 
 ## 8. 다른 기기에서 이어가기
 
-**지금 상태(2026-12-07)**: 기획과 곡 준비까지 끝났다. 촬영·편집은 시작하지 않았고, 사용자의 「제작 들어가」를 기다린다. 시작하면 §5 순서, §7 디스크 규칙대로 Pangea부터 한 게임씩 만든다.
+**지금 상태(2026-12-07 저녁)**: 다섯 편 모두 만들어 `/games`에 올렸다(가로 본편 + 세로 쇼츠). 장면 · 편집 결정은 각 리포 `docs/promo/REELS-PLAN.md` 「편집 결정」에 있다.
+
+| 게임 | 최종본(git 무시, 만든 맥에만) | 길이(가로 / 세로) |
+|---|---|---|
+| Pangea | `pangea/.audit/reels/out/pangea-16x9.mp4` · `-9x16.mp4` | 77.2 / 58.6초 |
+| Aegis | `pokemon-td/shots/reels/out/pokemon-aegis-main-16x9.mp4` · `-9x16c.mp4` | 61.2 / 40.4초 |
+| BGM Tycoon | `bgm-tycoon/temp/reels/out/bgm-tycoon-main-16x9.mp4` · `-9x16c.mp4` | 58.5 / 33.8초 |
+| Pokerhythm | `pokerhythm/out/reels/out/pokerhythm-promo-16x9.mp4` · `-9x16c.mp4` | 85.9 / 45.3초 |
+| Pokuiz | `pokuiz/shots/reels/out/pokuiz-main-16x9.mp4` · `-9x16.mp4` | 71.5 / 45.7초 |
+
+**사이트에 싣는 법**: 가로 본편을 `public/game-video/<id>.mp4`로(Cloudflare 파일 한도 25 MiB — 24 MiB 아래면 `ffmpeg -i 원본 -c copy -movflags +faststart`, 넘으면 H.264 2-pass로 22 MiB 목표 · AAC 160k · faststart), 포스터는 영상의 좋은 한 장을 1280×720 webp(`-c:v libwebp -quality 82`)로 `<id>.webp`. 갤러리(`src/components/Gallery.tsx`)는 `games.ts`의 `trailer`가 있으면 맨 앞 장에 포스터와 가운데 재생 버튼을 둔다.
 
 ### git에 있는 것
 - 이 문서와 레퍼런스 측정 도구: `siwon-atelier/docs/trailers/REPLAN.md` · `refgrammar.py`.
@@ -165,5 +175,4 @@ Node · pnpm(리포마다 `pnpm install`) · ffmpeg · Python(numpy · librosa �
 
 ### 지킬 것
 - 배포는 사용자 허락 뒤에만 한다. siwon-atelier `main`과 bgm-tycoon `master`는 push하면 배포된다.
-- 제작 전에는 서버·브라우저·촬영을 돌리지 않는다.
 - 롬에서 나온 자료(곡 wav 등)는 git 무시 폴더 밖에 두지 않는다.
