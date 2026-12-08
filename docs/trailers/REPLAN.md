@@ -137,8 +137,8 @@ CPU를 적게 쓰는 곡 준비는 사용자 허락(2026-12-07)으로 다시 만
 | Pokuiz | `shots/reels/music/1137-PT_GAME.wav`·`1209-SEQ_ME_PT_RESULTG.wav` + bars (`bakeMusic.ts 1137 1209` → `music.mjs`) | 완료. 박 0.723초, 첫 강박 1.071초(편집표와 같음) |
 | Pangea | `.audit/reels/music/score.wav`·`score-v.wav`·`score*.json` (`tools/reels/bake-music.ts` → `music_measure.py` → `music.py`) | 완료. 본편은 타이틀 곡 40마디 + 창공날기 곡으로 이어 154.9초 |
 | BGM Tycoon | `temp/reels/music/takemeout.wav`·`champion.wav` + bars (`music.mjs stretch-take-me-out takemeout`, `music.mjs review-champion-anthem champion`) | 완료 |
-| BGM Tycoon | 리그 저장 `state/stove.json`·`season.json` (`setup.mjs stove season --seed=reels-1`) | 제작 첫 단계. 브라우저로 시즌을 돌린다 |
-| Pokerhythm | `probe/*.chart.json` → `music/analysis.json` (`capture.mjs --probe --chart --adhoc=…` → `music.mjs`), `assets/logo.png` (`logo.mjs`) | 제작 첫 단계. 브라우저 필요 |
+| BGM Tycoon | 리그 저장 `state/stove.json` (`setup.mjs stove --seed=reels-1`, 이어지는 `dumpstate` · `gameday` · `inject` 순서는 `bgm-tycoon/tools/reels/README.md`) | 제작 첫 단계. 브라우저로 시즌을 돌린다 |
+| Pokerhythm | `assets/logo.png` (`logo.mjs`). 곡 wav는 촬영 때 함께 생기고 마디선은 `assemble.mjs`에 있어, 채보 탐침 · `music.mjs`는 최종 promo 판에 쓰지 않는다(`pokerhythm/tools/reels/README.md`) | 제작 첫 단계. 브라우저 필요 |
 | Pangea | 지도 조각 `assets/map/layout.json` | 게임 타운맵 내보내기(`tools/probe/townmap-export.ts` → `.audit/townmap/`)를 `node tools/reels/mapdrift.mjs`가 줄여 둔다 |
 
 - 작업자 메모(Pangea `prep/cut-notes-*` 등)는 사라졌다. 기획은 각 리포의 `docs/promo/REELS-PLAN.md`가 기준이다. Aegis는 `docs/promo/PREP.md`도 남아 있다.
@@ -146,33 +146,34 @@ CPU를 적게 쓰는 곡 준비는 사용자 허락(2026-12-07)으로 다시 만
 
 ## 8. 다른 기기에서 이어가기
 
-**지금 상태(2026-12-07 저녁)**: 다섯 편 모두 만들어 `/games`에 올렸다(가로 본편 + 세로 쇼츠). 장면 · 편집 결정은 각 리포 `docs/promo/REELS-PLAN.md` 「편집 결정」에 있다.
+**지금 상태(2026-12-08)**: 다섯 편 모두 다시 만들어 `/games`에 올렸다(가로 본편 + 세로 쇼츠 + 인스타 표지). 사이트 파일은 로컬 `public/game-video/`와 md5가 같다. 장면 · 편집 결정은 각 리포 `docs/promo/REELS-PLAN.md` 「편집 결정」에, **처음부터 다시 만드는 명령 순서는 각 리포 `tools/reels/README.md`**에 있다.
 
-| 게임 | 최종본(git 무시, 만든 맥에만) | 길이(가로 / 세로) |
-|---|---|---|
-| Pangea | `pangea/.audit/reels/out/pangea-16x9.mp4` · `-9x16.mp4` | 154.9 / 58.6초 |
-| Aegis | `pokemon-td/shots/reels/out/pokemon-aegis-main-16x9.mp4` · `-9x16c.mp4` | 61.2 / 40.4초 |
-| BGM Tycoon | `bgm-tycoon/temp/reels/out/bgm-tycoon-main-16x9.mp4` · `-9x16c.mp4` | 58.5 / 33.8초 |
-| Pokerhythm | `pokerhythm/out/reels/out/pokerhythm-promo-16x9.mp4` · `-9x16c.mp4` | 85.9 / 45.3초 |
-| Pokuiz | `pokuiz/shots/reels/out/pokuiz-main-16x9.mp4` · `-9x16.mp4` | 71.5 / 45.7초 |
+| 게임 | 리포(브랜치) | 최종본(git 무시, 이 윈도 PC에만) | 길이(가로 / 세로) |
+|---|---|---|---|
+| Pangea | pangea(main) | `.audit/reels/out/pangea-16x9.mp4` · `-9x16.mp4` · `pangea-cover-1~3.png` | 112.5 / 44.5초 |
+| Aegis | pokemon-td(main) | `shots/reels/out/pokemon-aegis-main-16x9.mp4` · `-9x16c.mp4` · `pokemon-aegis-cover-1~3.png` | 53.1 / 32.9초 |
+| BGM Tycoon | bgm-tycoon(master) | `temp/reels/out/bgm-tycoon-main-16x9.mp4` · `-9x16c.mp4` · `bgm-tycoon-cover-1~3.png` | 56.5 / 31.3초 |
+| Pokerhythm | pokerhythm(main) | `out/reels/out/pokerhythm-promo-16x9.mp4` · `-9x16c.mp4` · `pokerhythm-cover-1~3.png` | 71.7 / 43.8초 |
+| Pokuiz | pokuiz(main) | `shots/reels/out/pokuiz-main-16x9.mp4` · `-9x16.mp4` · `pokuiz-cover-1~3.png` | 58.2 / 37.1초 |
 
-**사이트에 싣는 법**: 가로 본편을 `public/game-video/<id>.mp4`로(Cloudflare 파일 한도 25 MiB — 24 MiB 아래면 `ffmpeg -i 원본 -c copy -movflags +faststart`, 넘으면 H.264 2-pass로 22 MiB 목표 · AAC 160k · faststart. 2분이 넘는 본편(Pangea)은 1080p로는 비트레이트가 1 Mbps 남짓이라 1280×720으로 줄여 싣는다), 포스터는 영상의 좋은 한 장을 1280×720 webp(`-c:v libwebp -quality 82`)로 `<id>.webp`. 갤러리(`src/components/Gallery.tsx`)는 `games.ts`의 `trailer`가 있으면 맨 앞 장에 포스터와 가운데 재생 버튼을 둔다.
+같은 폴더의 `pokerhythm-main-*` · `pokemon-aegis-main-9x16.mp4`는 옛 판이다. 인스타에 고른 표지와 캡션은 `docs/trailers/INSTAGRAM.md`.
+
+**사이트에 싣는 법**: 가로 본편을 `public/game-video/<id>.mp4`로(Cloudflare 파일 한도 25 MiB — 24 MiB 아래면 `ffmpeg -i 원본 -c copy -movflags +faststart`, 넘으면 H.264 2-pass로 22 MiB 목표 · AAC 160k · faststart. 2분 가까운 본편(Pangea)은 1080p로는 비트레이트가 모자라 1280×720으로 줄여 싣는다), 포스터는 영상의 좋은 한 장을 1280×720 webp(`-c:v libwebp -quality 82`)로 `<id>.webp`. 갤러리(`src/components/Gallery.tsx`)는 `games.ts`의 `trailer`가 있으면 맨 앞 장에 포스터와 가운데 재생 버튼을 둔다.
 
 ### git에 있는 것
-- 이 문서와 레퍼런스 측정 도구: `siwon-atelier/docs/trailers/REPLAN.md` · `refgrammar.py`.
-- 게임별 큐 시트 `docs/promo/REELS-PLAN.md`와 촬영·편집 도구 `tools/reels/`. 리포는 pokemon-td(**`ai-v2` 브랜치**) · pokerhythm · pokuiz · pangea · bgm-tycoon이다. Aegis는 `docs/promo/PREP.md`도 있다.
+- 이 문서 · 레퍼런스 측정 도구 `refgrammar.py` · 인스타 캡션 `INSTAGRAM.md`(이 폴더), 사이트에 올린 웹판(`public/game-video/`).
+- 리포마다 큐 시트 `docs/promo/REELS-PLAN.md`, 촬영 · 편집 도구 `tools/reels/`, 처음부터 다시 만드는 순서 `tools/reels/README.md`, 손으로 정한 편집 입력. Aegis는 `docs/promo/PREP.md`도 있다.
 
 ### git에 없는 것(새 기기에서 다시 만든다)
-1. **레퍼런스 영상**: 맨 위 레퍼런스 표의 URL에서 받아 각 리포의 `refs/` 폴더에 둔다. 측정은 `python refgrammar.py <영상> <폴더>`로 한다(numpy·librosa 필요). 측정 결과는 각 REELS-PLAN의 「레퍼런스 측정 결과와 반영」에 이미 적혀 있으니 다시 잴 필요는 없다.
-2. **곡 파일**: §7 표의 명령을 각 리포 루트에서 다시 돌린다.
-   - Pokuiz는 형제 폴더 `cosmic-gold`(롬 포함)에서 곡을 굽는다.
-   - Pangea는 `.dev-data`가 있어야 한다(`pnpm bake`).
-3. **예전 판 최종본**: 이 PC의 git 무시 폴더 `out/`에만 있다. 사이트에 올린 웹판은 `siwon-atelier/public/game-video/`에 있다. 새 제작에는 필요 없다.
-4. Cosmic의 옛 참고 영상(`cosmic-gold/.audit/reels/refs/`)은 용량 정리로 지웠다. 필요하면 §2 표의 영상 번호로 다시 받는다. Radiant의 `ref-bdsp-reveal.mp4`는 이 PC에 남아 있다.
+1. **롬 · 원작에서 나온 자료**: 곡 wav, 캡처 프레임, Pangea의 구운 자료(`.dev-data`, `pnpm bake`)와 지도 조각. 각 리포 README의 명령으로 다시 만든다. Pokuiz 곡은 형제 폴더 `cosmic-gold`(롬 포함)에서 굽는다.
+2. **레퍼런스 영상**: 맨 위 레퍼런스 표의 URL에서 받아 각 리포의 `refs/`에 둔다. 측정 결과는 각 REELS-PLAN 「레퍼런스 측정 결과와 반영」에 적혀 있어 다시 잴 필요는 없다(`python refgrammar.py <영상> <폴더>`, numpy · librosa).
+3. **최종본 mp4 · 표지 PNG**: 위 표의 git 무시 폴더에만 있다. README 순서대로 돌리면 다시 나온다. 사이트 웹판은 git에 있다.
+4. Cosmic의 옛 참고 영상은 지웠다(§2 표의 영상 번호로 다시 받는다). Radiant의 `ref-bdsp-reveal.mp4`는 이 PC에만 있다.
 
 ### 필요한 것
-Node · pnpm(리포마다 `pnpm install`) · ffmpeg · Python(numpy · librosa · soundfile) · Playwright Chromium.
+Node · pnpm(리포마다 `pnpm install`) · ffmpeg · Python(numpy · librosa · soundfile) · Playwright Chromium. 리포마다 더 필요한 것은 그 리포 README의 「준비물」.
 
 ### 지킬 것
 - 배포는 사용자 허락 뒤에만 한다. siwon-atelier `main`과 bgm-tycoon `master`는 push하면 배포된다.
 - 롬에서 나온 자료(곡 wav 등)는 git 무시 폴더 밖에 두지 않는다.
+- 인스타는 사용자가 직접 올린다.
