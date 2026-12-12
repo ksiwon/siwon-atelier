@@ -146,11 +146,11 @@ CPU를 적게 쓰는 곡 준비는 사용자 허락(2026-12-07)으로 다시 만
 
 ## 8. 다른 기기에서 이어가기
 
-**지금 상태(2026-12-08)**: 다섯 편 모두 다시 만들어 `/games`에 올렸다(가로 본편 + 세로 쇼츠 + 인스타 표지). 사이트 파일은 로컬 `public/game-video/`와 md5가 같다. 장면 · 편집 결정은 각 리포 `docs/promo/REELS-PLAN.md` 「편집 결정」에, **처음부터 다시 만드는 명령 순서는 각 리포 `tools/reels/README.md`**에 있다.
+**지금 상태(2026-12-13)**: 다섯 편 모두 다시 만들어 `/games`에 올렸다(Pangea는 12-13 이야기 예고편 v13으로 교체)(가로 본편 + 세로 쇼츠 + 인스타 표지). 사이트 파일은 로컬 `public/game-video/`와 md5가 같다. 장면 · 편집 결정은 각 리포 `docs/promo/REELS-PLAN.md` 「편집 결정」에, **처음부터 다시 만드는 명령 순서는 각 리포 `tools/reels/README.md`**에 있다.
 
 | 게임 | 리포(브랜치) | 최종본(git 무시, 이 윈도 PC에만) | 길이(가로 / 세로) |
 |---|---|---|---|
-| Pangea | pangea(main) | `.audit/reels/out/pangea-16x9.mp4` · `-9x16.mp4` · `pangea-cover-1~3.png` | 112.5 / 44.5초 |
+| Pangea | pangea(main) | `.audit/reels/story/v13/pangea-story-v13.mp4` · `pangea-story-v13-vertical.mp4` (+ `.ko.srt`) | 112.7 / 32.9초 |
 | Aegis | pokemon-td(main) | `shots/reels/out/pokemon-aegis-main-16x9.mp4` · `-9x16c.mp4` · `pokemon-aegis-cover-1~3.png` | 53.1 / 32.9초 |
 | BGM Tycoon | bgm-tycoon(master) | `temp/reels/out/bgm-tycoon-main-16x9.mp4` · `-9x16c.mp4` · `bgm-tycoon-cover-1~3.png` | 56.5 / 31.3초 |
 | Pokerhythm | pokerhythm(main) | `out/reels/out/pokerhythm-promo-16x9.mp4` · `-9x16c.mp4` · `pokerhythm-cover-1~3.png` | 71.7 / 43.8초 |
