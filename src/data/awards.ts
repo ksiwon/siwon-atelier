@@ -19,7 +19,7 @@ export const awards: Award[] = [
   {
     id: 'reddot-2026',
     index: '01',
-    name: 'Red Dot Award 2026',
+    name: 'Red Dot Award: Design Concept 2026',
     year: '2026',
     org: 'Red Dot GmbH & Co. KG',
     project: 'STAT — AI Agent for the Medical Golden Hour',
@@ -28,7 +28,7 @@ export const awards: Award[] = [
     tags: ['AI Agent', 'Emergency Response', 'Multimodal', 'UX/UI'],
     accentColor: '#ff2d2d',
     image: '/stat.webp',
-    link: 'https://www.red-dot.org/',
+    link: 'https://www.red-dot.org/project/stat-90973',
   },
   {
     id: 'if-2026',
