@@ -1,7 +1,5 @@
-import video from './dist/game-video/pangea.json'
+import manifest from './dist/game-video/sizes.json'
 
-// The static binding can return the full MP4 to a byte-range request.
-// Stream the requested interval without buffering the full video in the isolate.
 function interval(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header.trim())
   if (!match || !(match[1] || match[2])) return null
@@ -10,56 +8,81 @@ function interval(header, size) {
   return { start, end }
 }
 
-function sliceStream(body, start, length) {
-  const { readable, writable } = new FixedLengthStream(length)
-  const reader = body.getReader()
-  const writer = writable.getWriter()
+// Hold just the current stream chunk and stop on client disconnect, including
+// during a seek. The static binding itself may ignore a Range request.
+function videoStream(assets, origin, file, start, end) {
+  const { chunkSize } = manifest
+  const { readable, writable } = new FixedLengthStream(end - start + 1)
   async function copy() {
-    try {
-      while (length > 0) {
-        const { value, done } = await reader.read()
-        if (done) throw new Error('Unexpected end of video')
-        const skip = Math.min(start, value.byteLength)
-        start -= skip
-        const part = value.subarray(skip, skip + length)
-        if (part.byteLength) await writer.write(part)
-        length -= part.byteLength
+    for (let part = Math.floor(start / chunkSize); part * chunkSize <= end; part++) {
+      const url = origin + '/game-video/parts/' + file.hash + '-' + part + '.bin'
+      let pos = part * chunkSize
+      const limit = Math.min(pos + chunkSize, end + 1)
+      const size = Math.min(chunkSize, file.size - pos)
+      const span = Math.max(0, start - pos) + '-' + (limit - pos - 1)
+      const whole = pos >= start && limit - pos === size
+      const result = await assets.fetch(new Request(url, whole ? {} : { headers: { Range: 'bytes=' + span } }))
+      const exact = result.status === 206 && result.headers.get('Content-Range') === 'bytes ' + span + '/' + size
+      if ((!exact && result.status !== 200) || !result.body || result.headers.get('Content-Type')?.startsWith('text/html')) {
+        throw new Error('Missing trailer part ' + part)
       }
-      await writer.close()
-    } catch (error) {
-      await writer.abort(error).catch(() => {})
-    } finally {
-      await reader.cancel().catch(() => {})
+      // Hand intact parts off to the native stream pump to keep Worker CPU low.
+      if (whole || exact) {
+        await result.body.pipeTo(writable, { preventClose: true })
+        continue
+      }
+      const writer = writable.getWriter()
+      // If the binding ignored Range, read in bounded batches on the native side.
+      const reader = result.body.getReader({ mode: 'byob' })
+      try {
+        while (pos < limit) {
+          const length = Math.min(512 * 1024, limit - pos)
+          const { value, done } = await reader.readAtLeast(length, new Uint8Array(length))
+          if (done) throw new Error('Truncated trailer part ' + part)
+          const from = Math.max(0, start - pos)
+          if (from < value.byteLength) await writer.write(value.subarray(from, limit - pos))
+          pos += value.byteLength
+        }
+      } finally {
+        writer.releaseLock()
+        await reader.cancel().catch(() => {})
+      }
     }
+    await writable.close()
   }
-  void copy()
+  void copy().catch(error => writable.abort(error).catch(() => {}))
   return readable
 }
 
 export default {
   async fetch(request, env) {
-    const result = await env.ASSETS.fetch(request)
-    if (new URL(request.url).pathname !== '/game-video/pangea.mp4' ||
-        result.status !== 200 || !result.headers.get('Content-Type')?.startsWith('video/mp4')) return result
-    const size = Number(result.headers.get('Content-Length') ?? video.size)
-    if (!Number.isSafeInteger(size) || size < 1 || result.headers.has('Content-Encoding')) return result
-    const headers = new Headers(result.headers)
-    headers.set('Accept-Ranges', 'bytes')
+    const url = new URL(request.url)
+    const file = manifest.videos[url.pathname]
+    if (!file) return env.ASSETS.fetch(request)
+    if (!['HEAD', 'GET'].includes(request.method)) {
+      return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } })
+    }
+    const { size } = file
+    const etag = '"' + file.hash + '"'
+    const headers = new Headers({
+      'Content-Type': 'video/mp4',
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=0, must-revalidate, no-transform',
+      ETag: etag,
+    })
+    const tags = request.headers.get('If-None-Match')?.split(',').map(t => t.trim().replace(/^W\//, ''))
+    if (tags?.includes('*') || tags?.includes(etag)) return new Response(null, { status: 304, headers })
     const validator = request.headers.get('If-Range')
     const range = request.headers.get('Range')
-    const partial = request.method === 'GET' && range && result.body &&
-      (!validator || validator === headers.get('ETag') || validator === headers.get('Last-Modified'))
-    const span = partial && interval(range, size)
-    if (!span) return new Response(result.body, { headers })
-    const { start, end } = span
+    const span = request.method === 'GET' && range && (!validator || validator === etag) && interval(range, size)
+    const { start, end } = span || { start: 0, end: size - 1 }
     if (start > end) {
-      await result.body.cancel()
-      return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } })
+      headers.set('Content-Range', 'bytes */' + size)
+      return new Response(null, { status: 416, headers })
     }
-    const length = end - start + 1
-    headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size)
-    headers.set('Content-Length', String(length))
-    const body = length === size ? result.body : sliceStream(result.body, start, length)
-    return new Response(body, { status: 206, headers })
-  }
+    if (span) headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size)
+    headers.set('Content-Length', String(end - start + 1))
+    const body = request.method === 'HEAD' ? null : videoStream(env.ASSETS, url.origin, file, start, end)
+    return new Response(body, { status: span ? 206 : 200, headers })
+  },
 }
