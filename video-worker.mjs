@@ -3,6 +3,8 @@ import manifest from './dist/game-video/sizes.json'
 function interval(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header.trim())
   if (!match || !(match[1] || match[2])) return null
+  // RFC 9110 14.1.1: last < first is an invalid range, so ignore Range and send the whole file.
+  if (match[1] && match[2] && Number(match[2]) < Number(match[1])) return null
   const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]))
   const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1
   return { start, end }
