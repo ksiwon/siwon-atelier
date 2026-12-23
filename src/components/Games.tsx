@@ -271,7 +271,7 @@ export const Games = () => {
 
           <Footnote>
             포켓몬 팬 게임들은 비공식·비영리 팬 프로젝트입니다. Pokémon은 Nintendo, Creatures Inc., GAME FREAK inc.의
-            상표이며, 이 게임들은 해당 회사들과 제휴하거나 후원받지 않았습니다. BGM Tycoon은 오리지널 게임으로,
+            상표이며, 이 게임들은 해당 회사들과 제휴하거나 후원받지 않았습니다. BGM Tycoon과 「섬에서 말이 온다」는 오리지널 게임입니다. BGM Tycoon에
             등장하는 구단과 선수는 모두 가상입니다.
           </Footnote>
         </Container>

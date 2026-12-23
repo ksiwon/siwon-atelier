@@ -188,4 +188,18 @@ export const games: Game[] = [
     heroShots: [shot('bgm-tycoon', 'key'), shot('bgm-tycoon', 2)],
     trailer: trailer('bgm-tycoon'),
   },
+  {
+    id: 'horse',
+    title: '섬에서 말이 온다',
+    tagline: '말이 사라진 나라에, 말 한 마리가 찾아온다.',
+    description:
+      '사전에서 「말」이라는 짐승의 뜻이 지워지자 나라의 말이 모두 사라집니다. 그해 겨울, 말을 하지 않는 나루 앞에 말 한 마리가 찾아옵니다. 「눈」과 「길」처럼 낱말을 이어 길을 만들고, 말과 함께 눈밭과 강과 바다를 건너는 2D 스토리 게임입니다.',
+    genre: '스토리 어드벤처',
+    // 1 first meeting, 2 word bridge, 3 the red line, 4 flipped word, 5 river boat, 6 sea
+    slides: slides('horse', 6),
+    link: 'https://horse.siwon.it.kr',
+    accent: '#7fb0a6',
+    heroShots: [shot('horse', 'key'), shot('horse', 1)],
+    trailer: trailer('horse'),
+  },
 ];
