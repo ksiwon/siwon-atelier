@@ -782,6 +782,13 @@ const CardLabel = styled.span`
   gap: 6px;
   margin-top: 8px;
   min-width: 0;
+
+  /* Ten narrow columns: the number sits above so the title gets the full width. */
+  @media (min-width: 900px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
 `;
 
 const CardIndex = styled.span`
@@ -801,6 +808,10 @@ const CardTitle = styled.span`
   line-height: 1.3;
   letter-spacing: -0.01em;
   color: ${({ theme }) => theme.colors.text};
+
+  @media (min-width: 900px) {
+    font-size: 0.75rem;
+  }
 `;
 
 const CardGenre = styled.span`
