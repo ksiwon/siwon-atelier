@@ -176,16 +176,16 @@ export const games: Game[] = [
   },
   {
     id: 'bgm-tycoon',
-    title: 'BGM Tycoon',
-    tagline: '단장 겸 감독, 한 사람이 두 자리에 앉는 야구 경영 게임.',
+    title: '야구 GM 타이쿤',
+    tagline: '단장과 감독을 같이 맡는 야구 경영 게임.',
     description:
-      '열 개 구단이 팀당 144경기를 치르는 가상의 리그에서 한 구단을 맡습니다. 영입과 방출, FA와 드래프트, 예산과 시설 투자는 단장으로, 라인업과 불펜 운용, 승부처 작전은 감독으로 직접 정합니다. 경기는 도트 그라운드에서 타석마다 중계되고, 시즌을 거듭하며 구단의 연대기가 쌓입니다.',
+      '열 개 구단이 팀당 144경기를 치르는 가상의 리그에서 한 구단을 맡습니다. 영입과 드래프트, 예산과 시설 투자는 단장으로, 라인업과 불펜, 도루와 대타 같은 승부처 작전은 감독으로 정합니다. 경기는 도트 구장에서 타석마다 중계되고, 시즌이 끝나면 그해 투자한 돈이 어떻게 돌아왔는지 결산에서 볼 수 있습니다. 첫 경기까지의 겨울 업무는 코치에게 맡기고 시작해도 됩니다. 웹 말고도 앱인토스와 원스토어 판이 있습니다.',
     genre: '야구 경영 시뮬레이션',
-    // 1 welcome, 2 club home, 3 lineup, 4 in-game call, 5 box score, 6 free agency
+    // 1 club home (let the coach run the winter), 2 in-game call, 3 walk-off home run, 4 lineup, 5 free agency, 6 season review
     slides: slides('bgm-tycoon', 6),
     link: 'https://bgm.siwon.it.kr',
     accent: '#63cf88',
-    heroShots: [shot('bgm-tycoon', 'key'), shot('bgm-tycoon', 2)],
+    heroShots: [shot('bgm-tycoon', 'key'), shot('bgm-tycoon', 1)],
     trailer: trailer('bgm-tycoon'),
   },
   {
