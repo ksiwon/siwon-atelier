@@ -150,7 +150,7 @@ export const games: Game[] = [
     description:
       '울음소리, 실루엣, 도감 설명으로 포켓몬을 맞히는 퀴즈와 고난도 모의고사를 혼자 풀 수 있습니다. 링크 하나로 친구들을 부르면 속도전, 캐치마인드, 라이어 게임, 포켓몬 끝말잇기, 텔레파시 같은 파티 게임을 실시간으로 함께 즐길 수 있습니다. 로그인 없이 닉네임만 정하면 됩니다.',
     genre: '퀴즈 · 파티 게임',
-    // 1 home, 2 party games, 3 cry quiz answer, 4 catchmind, 5 liar game, 6 mock exam
+    // 1 home, 2 party games, 3 silhouette quiz answer, 4 catchmind, 5 liar game, 6 mock exam
     slides: slides('pokuiz', 6),
     link: 'https://pokuiz.siwon.it.kr',
     accent: '#f0789a',
