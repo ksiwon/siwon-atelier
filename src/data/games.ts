@@ -81,7 +81,7 @@ export const games: Game[] = [
     description:
       '알로라 지방을 배경으로 한 3D 카트 레이싱입니다. 좋아하는 포켓몬을 파트너로 골라 카트에 태우고, 달리는 중에 기술을 쏘고 도구를 써서 상대를 따돌립니다. 혼자서 봇과 겨루는 레이스와 그랑프리, 타임어택, 미션은 물론 친구들과 온라인으로 함께 달릴 수도 있습니다.',
     genre: '3D 카트 레이싱',
-    // 1 title, 2 racing, 3 start grid, 4 course intro, 5 partner select, 6 mode select
+    // 1 title, 2 racing, 3 start grid, 4 rainbow course, 5 partner select, 6 mode select
     slides: slides('pokekart', 6),
     link: 'https://pokekart.siwon.it.kr',
     accent: '#ffd23f',
@@ -123,7 +123,7 @@ export const games: Game[] = [
     description:
       '1025마리의 포켓몬을 길목에 배치하고 진화시키며 몰려오는 적을 막아내는 전략 게임입니다. 사람이 사라진 성도지방의 비밀을 따라가는 스토리 모드, 여덟 개의 맵에서 끝없이 버티는 싱글 플레이, 타워 디펜스에 오토배틀을 섞은 대전까지 즐길 수 있고, 모은 코인으로 칭호와 이름표를 꾸밀 수 있습니다.',
     genre: '타워 디펜스',
-    // 1 title-screen menu, 2 wave in play, 3 map select, 4 Pokémon pick, 5 story intro, 6 login
+    // 1 grass-map battle, 2 desert-map battle, 3 map select, 4 Pokémon pick, 5 story chapters, 6 login
     slides: slides('pokemon-aegis', 6),
     link: 'https://aegis.siwon.it.kr',
     accent: '#5ea2f2',
@@ -201,5 +201,19 @@ export const games: Game[] = [
     accent: '#7fb0a6',
     heroShots: [shot('horse', 'key'), shot('horse', 1)],
     trailer: trailer('horse'),
+  },
+  {
+    id: 'escape',
+    title: '안에서 잠긴 방',
+    tagline: '밤에만 여는 열쇠점에서, 안에서 잠긴 방들을 여는 이야기.',
+    description:
+      '밤에만 문을 여는 열쇠점의 뒷방에서 눈을 뜹니다. 사람들이 맡기고 간 물건을 들고 사진관, 사무실, 방송실, 수족관, 밤기차로 이어지는 아홉 개의 방을 차례로 엽니다. 등불을 비춰 있어야 할 물건의 빈자리를 찾고, 벽과 문을 두드려 소리를 듣고, 방 주인이 하지 못한 말을 알아내야 합니다. 소리로 푸는 문제가 많지만 자막도 함께 나옵니다. 은둔과 고립을 다루는 이야기입니다.',
+    genre: '1인칭 방탈출',
+    // 1 the key shop, 2 photo studio, 3 broadcast room, 4 closed aquarium, 5 upside-down room, 6 night train
+    slides: slides('escape', 6),
+    link: 'https://escape.siwon.it.kr',
+    accent: '#d2a366',
+    heroShots: [shot('escape', 'key'), shot('escape', 1)],
+    trailer: trailer('escape'),
   },
 ];
