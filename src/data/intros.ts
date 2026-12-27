@@ -15,10 +15,10 @@ export const langs: Lang[] = ['ko', 'en', 'ja'];
  * A page without its own pictures uses the English ones if there are any, otherwise the Korean ones.
  */
 export const gameLanguages: Record<string, { play: Lang[]; screens: Lang[] }> = {
-  pokuiz: { play: ['ko', 'en'], screens: ['ko'] },
-  'pokemon-aegis': { play: ['ko', 'en'], screens: ['ko'] },
-  pokerhythm: { play: ['ko'], screens: ['ko'] },
-  pokekart: { play: ['ko'], screens: ['ko'] },
+  pokuiz: { play: ['ko', 'en', 'ja'], screens: ['ko'] },
+  'pokemon-aegis': { play: ['ko', 'en', 'ja'], screens: ['ko'] },
+  pokerhythm: { play: ['ko', 'en', 'ja'], screens: ['ko'] },
+  pokekart: { play: ['ko', 'en', 'ja'], screens: ['ko'] },
   'radiant-platinum': { play: ['ko', 'en', 'ja'], screens: ['ko'] },
   'cosmic-gold': { play: ['ko'], screens: ['ko'] },
   pangea: { play: ['ko'], screens: ['ko'] },
@@ -30,9 +30,9 @@ export const gameLanguages: Record<string, { play: Lang[]; screens: Lang[] }> = 
 /** Added after the language list. Empty this once Radiant's title and install screens are translated. */
 export const languageNotes: Record<string, Record<Lang, string>> = {
   'radiant-platinum': {
-    ko: '게임 안의 글은 가지고 있는 롬의 언어로 나옵니다. 타이틀과 설치 화면은 아직 한국어입니다.',
-    en: 'In-game text follows the language of your own ROM. The title and installation screens are still in Korean.',
-    ja: 'ゲーム内の文章は、お持ちのROMの言語で表示されます。タイトルとインストールの画面はまだ韓国語です。',
+    ko: '게임 안의 글은 가지고 있는 롬의 언어로 나옵니다. 패치노트는 한국어로만 적습니다.',
+    en: 'In-game text follows the language of your own ROM. Patch notes are written in Korean only.',
+    ja: 'ゲーム内の文章は、お持ちのROMの言語で表示されます。パッチノートは韓国語のみです。',
   },
 };
 
@@ -348,7 +348,7 @@ export const intros: Intro[] = [
     fan: true,
     alternateNames: ['Aegis', 'Pokemon Aegis', 'Pokémon Aegis', '포켓몬 아이기스', 'ポケモンイージス'],
     schema: { genre: ['Tower defense', 'Strategy', 'Auto battler'], playMode: ['SinglePlayer', 'MultiPlayer'], players: [1, 8], mobile: true },
-    shots: [1, 2, 3, 4, 5],
+    shots: [1, 2, 5, 6, 3, 4],
     copy: {
       ko: {
         name: 'Pokemon Aegis',
@@ -368,7 +368,7 @@ export const intros: Intro[] = [
         devices: 'PC와 휴대폰 브라우저. 휴대폰은 가로 화면',
         players: '혼자, 대전 2~8명',
         account: '싱글, 스토리, AI 대전은 필요 없음. 유저 대전과 랭킹은 구글 또는 게스트 로그인',
-        captions: ['풀밭 맵에서 길을 막는 포켓몬들', '사막 맵', '맵 고르기', '새 포켓몬 고르기', '스토리 모드의 장 목록'],
+        captions: ['풀밭 맵에서 길을 막는 포켓몬들', '사막 맵', '8인 대전', '거다이맥스한 팬텀', '맵 고르기', '새 포켓몬 고르기'],
         faq: [
           ['로그인하지 않고 할 수 있나요?', '로그인 화면에서 「오프라인으로 플레이」를 누르면 싱글, 스토리, AI 대전을 바로 할 수 있습니다.'],
           ['하던 판을 이어서 할 수 있나요?', '싱글과 스토리는 웨이브가 끝날 때마다 쓰는 기기에 저장되어 다음에 이어서 할 수 있습니다.'],
@@ -392,7 +392,7 @@ export const intros: Intro[] = [
         devices: 'Computer and phone browsers. Phones in landscape',
         players: 'Solo, or 2 to 8 in versus',
         account: 'Not needed for single player, story or AI matches. Player matches and rankings need a Google or guest sign-in',
-        captions: ['Pokémon holding the path on a grass map', 'A desert map', 'Choosing a map', 'Choosing a new Pokémon', 'Chapters in story mode'],
+        captions: ['Pokémon holding the path on a grass map', 'A desert map', 'An eight-player match', 'Gigantamax Gengar', 'Choosing a map', 'Choosing a new Pokémon'],
         faq: [
           ['Can I play without an account?', 'Yes. Press Play Offline on the login screen for single player, story and matches against AI.'],
           ['Can I continue a run later?', 'Single player and story runs are saved on your device after every wave, so you can pick them up again.'],
@@ -416,7 +416,7 @@ export const intros: Intro[] = [
         devices: 'パソコンとスマホのブラウザ。スマホは横向き',
         players: 'ひとり、対戦は2〜8人',
         account: 'ひとり用、ストーリー、AI対戦は不要。プレイヤー同士の対戦とランキングはGoogleまたはゲストのログインが必要',
-        captions: ['草原のマップで道を守るポケモン', '砂漠のマップ', 'マップ選び', '新しいポケモン選び', 'ストーリーモードの章'],
+        captions: ['草原のマップで道を守るポケモン', '砂漠のマップ', '8人対戦', 'キョダイマックスしたゲンガー', 'マップ選び', '新しいポケモン選び'],
         faq: [
           ['ログインせずに遊べますか？', 'ログイン画面でオフラインプレイを選ぶと、ひとり用、ストーリー、AI対戦をすぐに遊べます。'],
           ['途中から続けられますか？', 'ひとり用とストーリーは、ウェーブが終わるたびにお使いの端末に保存され、後で続きから遊べます。'],
@@ -542,7 +542,7 @@ export const intros: Intro[] = [
         description: "A free, unofficial Pokémon quiz site. Guess the Pokémon from its silhouette, cry or Pokédex entry on your own, or send a link and play party games with up to 10 friends. No download, no sign-up.",
         lead: 'Pokuiz is a Pokémon quiz and party game site you can play alone or online with friends.',
         body: [
-          "On your own there are 15 kinds of quiz, including Who's That Pokémon-style silhouettes, cries, Pokédex entries, types and base stats. You choose the number of questions, the time limit and the generations. There is also a mock exam on battle knowledge, drawn from 150 questions and graded from 1 to 9.",
+          "On your own there are 13 kinds of quiz, including Who's That Pokémon-style silhouettes, cries, Pokédex entries, types and base stats. You choose the number of questions, the time limit and the generations. There is also a mock exam on battle knowledge, drawn from 150 questions and graded from 1 to 9.",
           'With friends, up to 10 people share a room and play Speed Quiz, Draw & Guess, Liar Game, Word Chain or Telepathy in real time. Anyone with the room link can join.',
         ],
         how: [
@@ -566,19 +566,19 @@ export const intros: Intro[] = [
         description: 'シルエット、鳴き声、図鑑の説明からポケモンを当てる無料のクイズサイトです。ひとりでも、リンクを送って最大10人でも遊べます。ダウンロードも登録も不要の非公式ファンゲームです。',
         lead: 'Pokuizは、ひとりでも友達とオンラインでも遊べるポケモンのクイズとパーティーゲームのサイトです。',
         body: [
-          'ひとり用には、シルエット、鳴き声、図鑑の説明、タイプ、種族値など15種類のクイズがあります。問題数、制限時間、世代を選べます。バトルの知識を問う模擬試験は150問の中から出題され、1級から9級までの成績が付きます。',
-          '友達とは1つの部屋に最大10人まで集まり、早押しクイズ、お絵かき当て、ライアーゲーム、名前のしりとり、テレパシーをリアルタイムで遊びます。部屋のリンクを送ればすぐに参加できます。',
+          'ひとり用には、シルエット、鳴き声、図鑑説明、タイプ、種族値などのクイズが13種目あります。問題数、制限時間、世代を選べます。バトルの知識を問う模試は全150問の中から出題され、1級から9級まで判定します。',
+          '友達とは1つの部屋に最大10人まで集まり、スピードクイズ、お絵かきクイズ、ライアーゲーム、ポケモンしりとり、以心伝心をリアルタイムで遊びます。部屋のリンクを送ればすぐに参加できます。',
         ],
         how: [
-          'ひとりで遊ぶときは、シングルプレイからクイズを選びます。',
-          'みんなで遊ぶときは、マルチプレイで部屋を作り、リンクを友達に送ります。',
+          'ひとりのときは、「1人で遊ぶ」からクイズを選びます。',
+          '友達と遊ぶときは、「みんなで遊ぶ」で部屋を作り、リンクを送ります。',
           'ニックネームを決めれば始められます。',
         ],
         genre: 'クイズ、パーティーゲーム',
         devices: 'パソコンとスマホのブラウザ',
         players: 'ひとり、オンラインで2〜10人（ライアーゲームは3人から）',
         account: '不要。ランキングに記録を載せるときだけGoogleログイン',
-        captions: ['最初の画面', 'シルエットクイズの正解画面', 'みんなで遊ぶ5つのゲーム', 'お絵かき当て', 'ライアーゲーム'],
+        captions: ['最初の画面', 'シルエットクイズの正解画面', 'みんなで遊ぶ5つのゲーム', 'お絵かきクイズ', 'ライアーゲーム'],
         faq: [
           ['友達はどうやって呼びますか？', '部屋を作るとリンクができます。送られた人は、インストールも登録もせず、ニックネームを決めるだけで入れます。'],
           ['どの世代まで出ますか？', '第1世代から第9世代までの1025匹です。クイズごとに世代を選べます。'],
@@ -591,17 +591,16 @@ export const intros: Intro[] = [
     fan: true,
     alternateNames: ['Pangea', 'Pokémon Pangea', '포켓몬 판게아', 'ポケモンパンゲア'],
     schema: { genre: ['Role-playing game'], playMode: ['SinglePlayer'], players: [1, 1], mobile: false },
-    shots: [1, 2, 3, 4, 5],
-    contain: '#62a5d3',
+    shots: [1, 2, 3, 4, 5, 6],
     copy: {
       ko: {
         name: 'Pangea',
         title: 'Pangea: 포켓몬 네 지방을 하나로 이은 3D 비공식 팬게임',
-        description: '호연, 성도, 관동, 신오를 하나의 세계로 이은 무료 3D 포켓몬 팬게임입니다. 새로 쓴 이야기로 배지 32개를 모읍니다. 개발 중이며 본인이 가진 원작 게임 파일이 필요합니다.',
+        description: '호연, 성도, 관동, 신오를 하나의 세계로 이은 무료 3D 포켓몬 팬게임입니다. 새로 쓴 이야기로 배지 32개를 모읍니다. 본인이 가진 원작 게임 파일이 필요합니다.',
         lead: 'Pangea는 호연, 성도, 관동, 신오를 하나의 세계로 이어 붙인 3D 포켓몬 팬게임입니다.',
         body: [
           '네 지방이 일본 지도처럼 하나로 이어져 있고, 호연에서 출발해 성도와 관동을 지나 신오까지 걸어서 갑니다. 이야기는 새로 썼습니다. 25년 전 배에서 사라진 소녀와, 갈라진 네 지방을 다시 붙이려는 남자를 따라갑니다.',
-          '체육관 배지는 모두 32개이고 레벨은 200까지 오릅니다. 새 지방에 들어갈 때마다 새 파트너를 한 마리 받고, 통신교환이 필요하던 포켓몬도 혼자 진화시킬 수 있습니다. 아직 개발 중이지만 엔딩과 그 뒤의 이야기까지 할 수 있습니다.',
+          '체육관 배지는 모두 32개이고 레벨은 200까지 오릅니다. 새 지방에 들어갈 때마다 새 파트너를 한 마리 받고, 통신교환이 필요하던 포켓몬도 혼자 진화시킬 수 있습니다. 엔딩과 그 뒤의 이야기까지 할 수 있습니다.',
         ],
         how: [
           '설치 화면에서 본인이 가진 원작 게임 파일을 고릅니다. 필요한 파일은 그 화면에 적혀 있습니다.',
@@ -613,20 +612,20 @@ export const intros: Intro[] = [
         players: '혼자',
         account: '필요 없음',
         needs: '본인이 가진 한국판 하트골드와 플래티넘, 일본판 에메랄드 롬, 브릴리언트 다이아몬드·샤이닝 펄 게임 데이터',
-        captions: ['타이틀 화면', '하나로 이어진 네 지방의 지도', '지방 지도 1', '지방 지도 2', '지방 지도 3'],
+        captions: ['라티오스를 타고 나는 항구', '체육관 배틀', '성도의 인주시티', '하나로 이어진 네 지방의 지도', '폭풍을 만난 배', '그란돈과 가이오가'],
         faq: [
-          ['완성된 게임인가요?', '아직 개발 중입니다. 지금 판에도 엔딩과 그 뒤의 이야기가 들어 있지만 내용은 바뀔 수 있습니다.'],
+          ['끝까지 할 수 있나요?', '네. 엔딩과 그 뒤의 이야기까지 들어 있습니다. 고치거나 더한 내용은 업데이트로 나옵니다.'],
           ['휴대폰에서도 되나요?', '안 됩니다. 키보드가 있는 PC에서만 됩니다.'],
         ],
       },
       en: {
         name: 'Pangea',
         title: 'Pangea: Unofficial 3D Fan Game Joining Four Pokémon Regions',
-        description: 'A free, unofficial 3D Pokémon fan game that joins Hoenn, Johto, Kanto and Sinnoh into one world with a new story and 32 Gym Badges. In development. You need your own original game files.',
+        description: 'A free, unofficial 3D Pokémon fan game that joins Hoenn, Johto, Kanto and Sinnoh into one world with a new story and 32 Gym Badges. You need your own original game files.',
         lead: 'Pangea is a 3D Pokémon fan game that joins Hoenn, Johto, Kanto and Sinnoh into a single world.',
         body: [
           'The four regions are laid out as one connected map, much like Japan itself. You start in Hoenn and travel on foot through Johto and Kanto to Sinnoh. The story is new: it follows a girl who vanished from a ship 25 years ago and a man who wants to pull the divided regions back together.',
-          'There are 32 Gym Badges and the level cap is 200. You receive a new partner in every region, and Pokémon that used to need trading can evolve on their own. The game is still in development, but the ending and the story after it are already playable.',
+          'There are 32 Gym Badges and the level cap is 200. You receive a new partner in every region, and Pokémon that used to need trading can evolve on their own. You can play through to the ending and the story after it.',
         ],
         how: [
           'On the installation screen, choose the original game files you own. The screen lists which ones it needs.',
@@ -638,20 +637,20 @@ export const intros: Intro[] = [
         players: 'Solo',
         account: 'Not needed',
         needs: 'Your own Korean HeartGold and Platinum ROMs, a Japanese Emerald ROM, and Brilliant Diamond or Shining Pearl game data',
-        captions: ['Title screen', 'The four regions on one map', 'Region map 1', 'Region map 2', 'Region map 3'],
+        captions: ['Flying over a harbor on Latios', 'Gym battle', 'Ecruteak City in Johto', 'The four regions on one map', 'A ship caught in a storm', 'Groudon and Kyogre'],
         faq: [
-          ['Is the game finished?', 'No, it is still in development. The current version already includes the ending and the story after it, but things may change.'],
+          ['Can I play it to the end?', 'Yes. It includes the ending and the story after it. Fixes and additions come as updates.'],
           ['Does it work on phones?', 'No. It needs a computer with a keyboard.'],
         ],
       },
       ja: {
         name: 'Pangea',
         title: 'Pangea：ポケモンの4つの地方をつないだ3D非公式ファンゲーム',
-        description: 'ホウエン、ジョウト、カントー、シンオウを1つの世界につないだ無料の3Dポケモンファンゲームです。新しい物語で32個のバッジを集めます。開発中で、ご自身でお持ちの原作ゲームデータが必要です。',
+        description: 'ホウエン、ジョウト、カントー、シンオウを1つの世界につないだ無料の3Dポケモンファンゲームです。新しい物語で32個のバッジを集めます。ご自身でお持ちの原作ゲームデータが必要です。',
         lead: 'Pangeaは、ホウエン、ジョウト、カントー、シンオウを1つの世界につないだ3Dのポケモンファンゲームです。',
         body: [
           '4つの地方が日本地図のようにひと続きになっていて、ホウエンから出発し、ジョウトとカントーを通ってシンオウまで歩いて旅をします。物語は新しく書きました。25年前に船から消えた少女と、分かれた4つの地方を再びつなごうとする男を追います。',
-          'ジムバッジは全部で32個、レベルの上限は200です。新しい地方に着くたびに新しいパートナーをもらい、通信交換が必要だったポケモンもひとりで進化させられます。まだ開発中ですが、エンディングとその後の物語まで遊べます。',
+          'ジムバッジは全部で32個、レベルの上限は200です。新しい地方に着くたびに新しいパートナーをもらい、通信交換が必要だったポケモンもひとりで進化させられます。エンディングとその後の物語まで遊べます。',
         ],
         how: [
           'インストール画面で、お持ちの原作ゲームデータを選びます。必要なものはその画面に書かれています。',
@@ -663,9 +662,9 @@ export const intros: Intro[] = [
         players: 'ひとり',
         account: '不要',
         needs: 'ご自身でお持ちの韓国版ハートゴールドとプラチナ、日本版エメラルドのROM、ブリリアントダイヤモンド・シャイニングパールのゲームデータ',
-        captions: ['タイトル画面', 'ひと続きになった4つの地方の地図', '地方の地図 1', '地方の地図 2', '地方の地図 3'],
+        captions: ['ラティオスに乗って飛ぶ港', 'ジムバトル', 'ジョウト地方のエンジュシティ', 'ひと続きになった4つの地方の地図', '嵐にあった船', 'グラードンとカイオーガ'],
         faq: [
-          ['完成したゲームですか？', 'まだ開発中です。今の版にもエンディングとその後の物語が入っていますが、内容は変わることがあります。'],
+          ['最後まで遊べますか？', 'はい。エンディングとその後の物語まで入っています。修正や追加はアップデートで届きます。'],
           ['スマホでも遊べますか？', '遊べません。キーボードのあるパソコンが必要です。'],
         ],
       },

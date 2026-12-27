@@ -123,7 +123,7 @@ export const games: Game[] = [
     description:
       '1025마리의 포켓몬을 길목에 배치하고 진화시키며 몰려오는 적을 막아내는 전략 게임입니다. 사람이 사라진 성도지방의 비밀을 따라가는 스토리 모드, 여덟 개의 맵에서 끝없이 버티는 싱글 플레이, 타워 디펜스에 오토배틀을 섞은 대전까지 즐길 수 있고, 모은 코인으로 칭호와 이름표를 꾸밀 수 있습니다.',
     genre: '타워 디펜스',
-    // 1 grass-map battle, 2 desert-map battle, 3 map select, 4 Pokémon pick, 5 story chapters, 6 login
+    // 1 grass-map battle, 2 desert-map battle, 3 map select, 4 Pokémon pick, 5 eight-player match, 6 Gigantamax
     slides: slides('pokemon-aegis', 6),
     link: 'https://aegis.siwon.it.kr',
     accent: '#5ea2f2',
@@ -164,14 +164,12 @@ export const games: Game[] = [
     description:
       '네 지방이 일본 지도처럼 하나로 연결된 거대한 세계를 두 발로 여행하는 포켓몬 팬게임입니다. 완전히 새로운 이야기를 따라가며 모든 지방을 누빌 수 있습니다.',
     genre: '3D RPG',
-    // 1 title screen, 2 world map, 3–6 region maps (map only, no title)
-    slides: slides('pangea', 6, { 2: '#62a5d3', 3: '#62a5d3', 4: '#60a6d3', 5: '#60a6d3', 6: '#60a6d3' }),
+    // 1 flying past a lighthouse, 2 gym battle, 3 town in Johto, 4 world map, 5 ship in the storm, 6 Groudon and Kyogre
+    slides: slides('pangea', 6),
     link: 'https://pangea.siwon.it.kr',
     accent: '#58c8b4',
-    // The world map is shown whole, on the same sea colour as in the gallery.
-    heroShots: [shot('pangea', 1), shot('pangea', 2, { contain: '#62a5d3' })],
+    heroShots: [shot('pangea', 1), shot('pangea', 6)],
     trailer: trailer('pangea'),
-    status: '개발 중',
     note: ROM_NOTE,
   },
   {
