@@ -109,6 +109,8 @@ const json = (data: unknown) =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 export const author = { '@type': 'Person', name: 'Jungwon Park', url: `${SITE}/` };
+/** Game sites and game entries carry the site's name, not the real name. */
+const maker = { '@type': 'Person', name: 'Siwon', url: `${SITE}/` };
 
 /** Only what is true and known: no ratings, no review counts. */
 export const videoGame = (e: Entry, lang: Lang, page?: string) => {
@@ -132,7 +134,7 @@ export const videoGame = (e: Entry, lang: Lang, page?: string) => {
     numberOfPlayers: { '@type': 'QuantitativeValue', minValue, maxValue },
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW', url: gameUrl(e) },
-    author,
+    author: maker,
   };
 };
 
