@@ -193,6 +193,26 @@ const PlayRow = styled.div`
   margin-top: ${({ theme }) => theme.spacing.lg};
 `;
 
+/* Leads to the static page about the game (src/static/pages.ts), outside the app's routes. */
+const AboutLink = styled.a`
+  ${typo('small')}
+  padding: 12px 6px;
+  color: ${({ theme }) => theme.colors.textMuted};
+  text-decoration: underline;
+  text-decoration-color: ${({ theme }) => theme.colors.borderHover};
+  text-underline-offset: 4px;
+  transition: color ${({ theme }) => theme.transitions.fast};
+
+  &:hover {
+    color: ${({ theme }) => theme.colors.text};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.text};
+    outline-offset: 2px;
+  }
+`;
+
 /* Same badge as the hero's: square, hairline ring. */
 const RomBadge = styled.span`
   padding: 5px 8px;
@@ -262,6 +282,9 @@ export const Games = () => {
                         플레이하기 <ArrowUpRight size={16} />
                       </PlayLink>
                       {game.note && <RomBadge>롬 필요</RomBadge>}
+                      <AboutLink href={`/games/${game.id}`} aria-label={`${game.title}: 하는 법 · 자주 묻는 질문`}>
+                        하는 법 · 자주 묻는 질문
+                      </AboutLink>
                     </PlayRow>
                   </Info>
                 </Entry>
