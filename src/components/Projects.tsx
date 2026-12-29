@@ -39,9 +39,36 @@ const ProjectRow = styled.a`
   }
 `;
 
-/* Retired deployment: same layout, not a link. */
 const ProjectRowStatic = styled.div`
   ${rowStyles}
+`;
+
+/* Closed site: looks like a link row, but clicking it only says why there is nowhere to go. */
+const ProjectRowClosed = styled.div`
+  ${rowStyles}
+  position: relative;
+
+  &:hover h3 {
+    color: ${({ theme }) => theme.colors.primary};
+  }
+`;
+
+/* The pseudo-element stretches the title button over the whole row. */
+const ClosedToggle = styled.button`
+  font: inherit;
+  color: inherit;
+  text-align: left;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+`;
+
+const ClosedNotice = styled.p`
+  ${typo('small')}
+  color: ${({ theme }) => theme.colors.text};
 `;
 
 const RowMain = styled.div`
@@ -92,6 +119,7 @@ const filters: { id: FilterId; label: string }[] = [
 
 export const Projects = () => {
   const [activeFilter, setActiveFilter] = useState<FilterId>('Stars');
+  const [openNotice, setOpenNotice] = useState<string | null>(null);
 
   const filtered =
     activeFilter === 'All'   ? projects :
@@ -110,15 +138,35 @@ export const Projects = () => {
 
         <List>
           {filtered.map((proj) => {
+            const open = openNotice === proj.id;
             const body = (
               <>
                 <RowMain>
-                  <ProjectTitle>{proj.title}</ProjectTitle>
+                  <ProjectTitle>
+                    {proj.closed ? (
+                      <ClosedToggle
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => setOpenNotice(open ? null : proj.id)}
+                      >
+                        {proj.title}
+                      </ClosedToggle>
+                    ) : (
+                      proj.title
+                    )}
+                  </ProjectTitle>
                   <ProjectDesc>{proj.description}</ProjectDesc>
+                  {proj.closed && (
+                    <div role="status">
+                      {open && <ClosedNotice>This site was closed when the research ended.</ClosedNotice>}
+                    </div>
+                  )}
                 </RowMain>
                 <Category>{catLabel[proj.category]}</Category>
               </>
             );
+
+            if (proj.closed) return <ProjectRowClosed key={proj.id}>{body}</ProjectRowClosed>;
 
             return proj.link ? (
               <ProjectRow key={proj.id} href={proj.link} target="_blank" rel="noopener noreferrer">

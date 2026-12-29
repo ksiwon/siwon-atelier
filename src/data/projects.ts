@@ -5,8 +5,10 @@ export interface Project {
   title: string;
   description: string;
   category: ProjectCategory;
-  /** Omit when the deployment is retired — the row renders as plain text. */
+  /** Omit when there is nowhere to go. */
   link?: string;
+  /** The research ended and the site was closed: clicking the row says so. */
+  closed?: boolean;
   tech?: string[];
   featured?: boolean;
   star?: boolean;
@@ -14,12 +16,12 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-  // AEL — deployments retired, links removed
-  { id: 'osler', title: 'Osler', description: 'Surgical consent agent, with Asan Medical Center', category: 'AEL', tech: ['AI', 'Healthcare', 'NLP'], featured: true, star: true, color: '#6366f1' },
-  { id: 'freud-jr', title: 'Freud-Jr', description: 'Psychiatric first-visit platform, with Yonsei Severance', category: 'AEL', tech: ['AI', 'Mental Health', 'UX'], featured: true, color: '#8b5cf6' },
-  { id: 'carbon', title: 'Carbon', description: 'Scope 1·2·3 emissions extraction and benchmark from ESG reports', category: 'AEL', tech: ['LLM', 'ESG'], featured: true, color: '#059669' },
-  { id: 'medicall', title: 'MediCall', description: 'AI medical tourism platform, at SWITCH SG', category: 'AEL', tech: ['AI', 'Tourism', 'Healthcare'], featured: true, color: '#06b6d4' },
-  { id: 'choreobot', title: 'ChoreoBot', description: 'Chatbot for choreography creation', category: 'AEL', tech: ['AI', 'Dance', 'Generative'], color: '#ec4899' },
+  // AEL — research ended, sites closed
+  { id: 'osler', title: 'Osler', description: 'Surgical consent agent, with Asan Medical Center', category: 'AEL', closed: true, tech: ['AI', 'Healthcare', 'NLP'], featured: true, star: true, color: '#6366f1' },
+  { id: 'freud-jr', title: 'Freud-Jr', description: 'Psychiatric first-visit platform, with Yonsei Severance', category: 'AEL', closed: true, tech: ['AI', 'Mental Health', 'UX'], featured: true, color: '#8b5cf6' },
+  { id: 'carbon', title: 'Carbon', description: 'Scope 1·2·3 emissions extraction and benchmark from ESG reports', category: 'AEL', closed: true, tech: ['LLM', 'ESG'], featured: true, color: '#059669' },
+  { id: 'medicall', title: 'MediCall', description: 'AI medical tourism platform, at SWITCH SG', category: 'AEL', closed: true, tech: ['AI', 'Tourism', 'Healthcare'], featured: true, color: '#06b6d4' },
+  { id: 'choreobot', title: 'ChoreoBot', description: 'Chatbot for choreography creation', category: 'AEL', closed: true, tech: ['AI', 'Dance', 'Generative'], color: '#ec4899' },
 
   // Own
   { id: 'stl', title: 'STL', description: 'AI timetable generator', category: 'Own', link: 'https://stl.siwon.it.kr', tech: ['AI', 'Optimization', 'KAIST'], featured: true, color: '#3b82f6' },
@@ -33,6 +35,9 @@ export const projects: Project[] = [
   { id: 'kira', title: 'KIRA', description: 'KAIST ID room reservation assistant', category: 'Own', link: 'https://kira7.netlify.app', tech: ['Automation', 'KAIST', 'Booking'], color: '#f97316' },
   { id: 'jjolab', title: 'jjolab', description: 'Lab internship contact platform for KAIST', category: 'Own', link: 'https://jjolab.netlify.app', tech: ['KAIST', 'Research', 'Network'], color: '#0ea5e9' },
   { id: 'reviewtrust', title: 'ReviewTrust', description: 'Product review comparison', category: 'Own', link: 'https://reviewtrust.siwon.it.kr', tech: ['E-commerce', 'NLP', 'Analysis'], color: '#84cc16' },
+  { id: 'agenda', title: 'Agenda', description: 'Daily issues, voted yes, no or abstain', category: 'Own', link: 'https://agenda.siwon.it.kr', tech: ['Community', 'Voting', 'LLM'], color: '#f59e0b' },
+  { id: 'danseo', title: 'Danseo', description: 'How much AI can infer from small clues', category: 'Own', link: 'https://danseo.siwon.it.kr', tech: ['AI', 'LLM', 'Evaluation'], color: '#6366f1' },
+  { id: 'poke-ai', title: 'Poke-AI', description: 'Pokémon battle AI that explains its moves', category: 'Own', link: 'https://poke-ai.siwon.it.kr', tech: ['AI', 'Search', 'Reinforcement Learning'], color: '#ef4444' },
 
   // SPARCS
   { id: 'ara', title: 'Ara', description: 'KAIST online community', category: 'SPARCS', link: 'https://newara.sparcs.org', tech: ['Community', 'KAIST', 'Web'], star: true, color: '#ff6b6b' },
