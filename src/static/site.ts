@@ -86,7 +86,7 @@ const llmsEntry = (e: Entry) => {
     `  - About: ${langs.map((l) => `[${langName[l]}](${SITE}${pagePath(id, l)})`).join(', ')}`,
     `  - Game language: ${languageValue(id, 'en')}. ${languageNote(id, 'en')}`.trimEnd(),
     `  - Devices: ${c.devices}. Players: ${c.players}. Sign-in: ${c.account}.`,
-    ...(c.needs ? [`  - Requires: ${c.needs}. No game files are provided.`] : []),
+    ...(c.needs ? [`  - Requires: ${c.needs}.${id === 'pangea' ? '' : ' No game files are provided.'}`] : []),
   ].join('\n');
 };
 

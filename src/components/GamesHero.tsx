@@ -1347,7 +1347,7 @@ export const GamesHero = () => {
                   <Hint key={g.id} $active={active} aria-hidden={!active}>
                     <HintLine>
                       {g.note && <RomBadge>롬 필요</RomBadge>}
-                      <span>{g.note ? ROM_HINT : NO_INSTALL_HINT}</span>
+                      <span>{g.id === 'pangea' ? 'ROM 세 개만 준비하세요.' : g.note ? ROM_HINT : NO_INSTALL_HINT}</span>
                     </HintLine>
                     {g.status && <HintLine>{IN_DEVELOPMENT_HINT}</HintLine>}
                   </Hint>

@@ -91,7 +91,7 @@ ${c.body.join('\n\n')}
 - Game language: ${languageValue(id, 'en')}. ${languageNote(id, 'en')}`.trimEnd() + `
 - Devices: ${c.devices}
 - Players: ${c.players}
-- Sign-in: ${c.account}${c.length ? `\n- Length: ${c.length}` : ''}${c.needs ? `\n- Requires: ${c.needs}. No game files are provided.` : ''}${e.game.status ? '\n- Status: in development' : ''}
+- Sign-in: ${c.account}${c.length ? `\n- Length: ${c.length}` : ''}${c.needs ? `\n- Requires: ${c.needs}.${id === 'pangea' ? '' : ' No game files are provided.'}` : ''}${e.game.status ? '\n- Status: in development' : ''}
 
 ${e.intro.fan ? `${fanNotice.en}\n\n` : ''}## More
 

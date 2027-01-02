@@ -170,7 +170,7 @@ export const games: Game[] = [
     accent: '#58c8b4',
     heroShots: [shot('pangea', 1), shot('pangea', 6)],
     trailer: trailer('pangea'),
-    note: ROM_NOTE,
+    note: '에메랄드 일본판, 하트골드 한국판, Pt 기라티나 한국판 ROM 세 개만 준비하세요. ROM은 내 브라우저에서만 사용하며 업로드하지 않습니다.',
   },
   {
     id: 'bgm-tycoon',
